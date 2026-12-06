@@ -1,0 +1,425 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta name="theme-color" content="#142b49">
+
+<title>Oday Accounting</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f3f5f8;color:#1d2939;font-family:Arial,sans-serif}
+
+header{background:#142b49;color:white;padding:22px 17px}
+
+header h1{margin:0 0 8px;font-size:25px}
+
+header p{margin:0;color:#cbd5e1}
+
+main{max-width:850px;margin:auto;padding:15px}
+
+.card{background:white;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 8px #0000000b}
+
+h2{font-size:18px;margin:0 0 14px}
+
+label{display:block;font-size:14px;margin:12px 0 6px}
+
+input,select{width:100%;padding:12px;border:1px solid #d5dce5;border-radius:9px;font-size:16px;background:white}
+
+button{border:0;border-radius:9px;padding:12px;background:#176b55;color:white;font-size:15px;font-weight:bold}
+
+button.secondary{background:#e8edf4;color:#142b49}
+
+button:active{opacity:.8}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+
+.stat{background:#f0f4f8;padding:13px;border-radius:10px}
+
+.stat small{display:block;color:#64748b;margin-bottom:8px}
+
+.stat strong{font-size:19px}
+
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+
+nav button{background:#e5ebf2;color:#142b49}
+
+nav button.active{background:#142b49;color:white}
+
+.section{display:none}
+
+.section.active{display:block}
+
+.item{padding:12px 0;border-bottom:1px solid #edf0f4}
+
+.muted{color:#667085;font-size:13px}
+
+.green{color:#168052}
+
+.red{color:#b83232}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Oday Accounting</h1>
+
+<p>نظام إدارة المحلات والمحاسبة</p>
+
+</header>
+
+<main>
+
+<div class="card">
+
+<label>المحل الحالي</label>
+
+<div style="display:flex;gap:8px">
+
+<select id="shop"></select>
+
+<button onclick="addShop()">إضافة محل</button>
+
+</div>
+
+</div>
+
+<nav id="nav">
+
+<button class="active" onclick="show('home',this)">الرئيسية</button>
+
+<button onclick="show('sales',this)">المبيعات</button>
+
+<button onclick="show('purchases',this)">المشتريات</button>
+
+<button onclick="show('customers',this)">العملاء</button>
+
+<button onclick="show('suppliers',this)">الموردون</button>
+
+<button onclick="show('inventory',this)">المخزون</button>
+
+<button onclick="show('cash',this)">الصندوق والفيزا</button>
+
+<button onclick="show('reports',this)">التقارير</button>
+
+<button onclick="show('admin',this)">إدارة النظام</button>
+
+</nav>
+
+<section id="home" class="section active">
+
+<div class="card">
+
+<h2>ملخص المحل</h2>
+
+<div class="grid">
+
+<div class="stat"><small>إجمالي الإيرادات</small><strong id="income">0.00</strong></div>
+
+<div class="stat"><small>إجمالي المصروفات</small><strong id="expense">0.00</strong></div>
+
+<div class="stat"><small>الرصيد الصافي</small><strong id="balance">0.00</strong></div>
+
+<div class="stat"><small>عدد العمليات</small><strong id="count">0</strong></div>
+
+</div>
+
+<p class="muted">المبالغ بالشيكل</p>
+
+</div>
+
+<div class="card">
+
+<h2>آخر العمليات</h2>
+
+<div id="recent" class="muted">لا توجد عمليات بعد</div>
+
+</div>
+
+</section>
+
+<section id="sales" class="section">
+
+<div class="card">
+
+<h2>المبيعات</h2>
+
+<p class="muted">واجهة تسجيل المبيعات - سيتم ربطها بالفواتير والمخزون والعملاء.</p>
+
+<label>نوع البيع</label>
+
+<select><option>نقدي</option><option>فيزا</option><option>آجل - على الحساب</option></select>
+
+<label>رقم الفاتورة</label><input placeholder="رقم الفاتورة">
+
+<label>العميل</label><input placeholder="اسم العميل">
+
+<label>المبلغ</label><input type="number" placeholder="0.00">
+
+<button onclick="alert('سيتم تفعيل فواتير المبيعات في المرحلة التالية')">تسجيل فاتورة تجريبية</button>
+
+</div>
+
+</section>
+
+<section id="purchases" class="section">
+
+<div class="card">
+
+<h2>المشتريات</h2>
+
+<p class="muted">فواتير شراء نقدية أو آجلة ومردودات المشتريات.</p>
+
+<label>المورد</label><input placeholder="اسم المورد">
+
+<label>نوع الشراء</label><select><option>نقدي</option><option>آجل</option></select>
+
+<label>المبلغ</label><input type="number" placeholder="0.00">
+
+<button onclick="alert('سيتم تفعيل فواتير المشتريات في المرحلة التالية')">إضافة فاتورة شراء</button>
+
+</div>
+
+</section>
+
+<section id="customers" class="section">
+
+<div class="card">
+
+<h2>العملاء والديون</h2>
+
+<p class="muted">حسابات العملاء والدفعات وكشوف الحساب.</p>
+
+<label>اسم العميل</label><input placeholder="اسم العميل">
+
+<label>قيمة الدفعة</label><input type="number" placeholder="0.00">
+
+<button onclick="alert('سيتم تفعيل حسابات العملاء والدفعات في المرحلة التالية')">إضافة دفعة</button>
+
+</div>
+
+</section>
+
+<section id="suppliers" class="section">
+
+<div class="card">
+
+<h2>الموردون</h2>
+
+<p class="muted">حسابات الموردين والديون والدفعات ومردودات المشتريات.</p>
+
+<label>اسم المورد</label><input placeholder="اسم المورد">
+
+<label>قيمة الدفعة</label><input type="number" placeholder="0.00">
+
+<button onclick="alert('سيتم تفعيل حسابات الموردين في المرحلة التالية')">إضافة دفعة</button>
+
+</div>
+
+</section>
+
+<section id="inventory" class="section">
+
+<div class="card">
+
+<h2>المخزون والأصناف</h2>
+
+<label>اسم الصنف</label><input placeholder="اسم الصنف">
+
+<label>الباركود</label><input placeholder="الباركود">
+
+<label>الكمية</label><input type="number" placeholder="0">
+
+<label>سعر الشراء</label><input type="number" placeholder="0.00">
+
+<label>سعر البيع</label><input type="number" placeholder="0.00">
+
+<button onclick="alert('سيتم تفعيل إدارة الأصناف والمخزون في المرحلة التالية')">إضافة صنف</button>
+
+</div>
+
+</section>
+
+<section id="cash" class="section">
+
+<div class="card">
+
+<h2>الصندوق والفيزا</h2>
+
+<label>نوع العملية</label>
+
+<select id="type"><option value="income">قبض نقدي</option><option value="expense">صرف نقدي</option></select>
+
+<label>البيان</label><input id="desc" placeholder="مثلاً: دفعة من زبون">
+
+<label>المبلغ بالشيكل</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00">
+
+<button onclick="saveOperation()">حفظ العملية التجريبية</button>
+
+<p class="muted">هذه العمليات تحفظ محلياً على هذا الجهاز في النسخة التجريبية.</p>
+
+</div>
+
+</section>
+
+<section id="reports" class="section">
+
+<div class="card">
+
+<h2>التقارير</h2>
+
+<p>تقارير المبيعات والمشتريات والأرباح والخسائر وميزان المراجعة وكشوف الحساب ستُربط بقاعدة البيانات والقيود المحاسبية في المراحل القادمة.</p>
+
+</div>
+
+</section>
+
+<section id="admin" class="section">
+
+<div class="card">
+
+<h2>لوحة إدارة Oday Accounting</h2>
+
+<p>إدارة المحلات والمستخدمين والصلاحيات والاشتراكات الشهرية.</p>
+
+<p class="muted">هذه واجهة مبدئية فقط. إدارة الاشتراكات والحسابات تحتاج خادماً آمناً وقاعدة بيانات.</p>
+
+</div>
+
+</section>
+
+<p class="muted" style="text-align:center">Oday Accounting © 2026</p>
+
+</main>
+
+<script>
+
+const KEY="oday_demo_v1";
+
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
+
+ shops:[{id:"1",name:"محلي الأول",ops:[]}],current:"1"
+
+};
+
+function shop(){return data.shops.find(s=>s.id===data.current)}
+
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+
+function addShop(){
+
+ let n=prompt("اسم المحل الجديد");
+
+ if(!n||!n.trim())return;
+
+ let s={id:String(Date.now()),name:n.trim(),ops:[]};
+
+ data.shops.push(s);data.current=s.id;save();
+
+}
+
+function saveOperation(){
+
+ let desc=document.getElementById("desc").value.trim();
+
+ let amount=Number(document.getElementById("amount").value);
+
+ let type=document.getElementById("type").value;
+
+ if(!desc||!Number.isFinite(amount)||amount<=0){alert("أدخل البيان والمبلغ بشكل صحيح");return}
+
+ shop().ops.unshift({desc,amount,type,date:new Date().toLocaleDateString("ar")});
+
+ document.getElementById("desc").value="";
+
+ document.getElementById("amount").value="";
+
+ save();alert("تم حفظ العملية التجريبية");
+
+}
+
+function render(){
+
+ let sel=document.getElementById("shop");
+
+ sel.innerHTML="";
+
+ data.shops.forEach(s=>{
+
+ let o=document.createElement("option");o.value=s.id;o.textContent=s.name;
+
+ o.selected=s.id===data.current;sel.appendChild(o);
+
+ });
+
+ let ops=shop().ops;
+
+ let inc=ops.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0);
+
+ let exp=ops.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0);
+
+ document.getElementById("income").textContent=inc.toFixed(2);
+
+ document.getElementById("expense").textContent=exp.toFixed(2);
+
+ document.getElementById("balance").textContent=(inc-exp).toFixed(2);
+
+ document.getElementById("count").textContent=ops.length;
+
+ let list=document.getElementById("recent");list.innerHTML="";
+
+ if(!ops.length){list.textContent="لا توجد عمليات بعد";return}
+
+ ops.slice(0,10).forEach(x=>{
+
+ let d=document.createElement("div");d.className="item";
+
+ let a=document.createElement("strong");a.textContent=x.desc;
+
+ let b=document.createElement("div");b.className="muted";b.textContent=x.date;
+
+ let c=document.createElement("strong");c.className=x.type==="income"?"green":"red";
+
+ c.textContent=(x.type==="income"?"+":"-")+x.amount.toFixed(2)+" شيكل";
+
+ d.append(a,b,c);list.appendChild(d);
+
+ });
+
+}
+
+document.getElementById("shop").addEventListener("change",e=>{data.current=e.target.value;save()});
+
+function show(id,btn){
+
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
+ btn.classList.add("active");
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
