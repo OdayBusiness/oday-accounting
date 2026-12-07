@@ -20,6 +20,14 @@ button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10
 <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
 <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
 <div class="actions"><button onclick="signIn()">تسجيل الدخول</button><button class="secondary" onclick="signUp()">إنشاء حساب</button></div>
+<button class="secondary" style="margin-top:12px;width:100%" onclick="sendPasswordReset()">نسيت كلمة المرور؟</button>
+<div id="recoveryBox" class="panel hidden">
+<h3>تعيين كلمة مرور جديدة</h3>
+<div class="field"><label>كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
+<div class="field"><label>تأكيد كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
+<div class="actions"><button onclick="saveNewPassword()">حفظ كلمة المرور الجديدة</button></div>
+<div id="recoveryMsg"></div>
+</div>
 </section>
 <div id="app" class="layout hidden">
 <aside class="side"><div class="brand">ODY ACCOUNTING<small>نظام الإدارة المالية</small></div><div class="nav" id="nav">
@@ -37,19 +45,48 @@ button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let currentUser=null,orgId=null,currentPage='dashboard',schema=[],loaded=[];
 const cfg={
 customers:{title:'العملاء',table:'customers',fields:[['name','اسم العميل'],['phone','رقم الهاتف'],['email','البريد الإلكتروني'],['address','العنوان']]},
 suppliers:{title:'الموردون',table:'suppliers',fields:[['name','اسم المورد'],['phone','رقم الهاتف'],['email','البريد الإلكتروني'],['address','العنوان']]},
-products:{title:'المخزون',table:'products',fields:[['name','اسم المنتج'],['sku','رمز المنتج'],['quantity','الكمية'],['purchase_price','سعر الشراء'],['sale_price','سعر البيع']]},
+products:{title:'المخزون',table:'products',fields:[['name','اسم المنتج'],['sku','رمز الصنف'],['quantity','الكمية'],['purchase_price','سعر الشراء'],['sale_price','سعر البيع']]},
 expenses:{title:'المصروفات',table:'expenses',fields:[['description','البيان'],['amount','المبلغ'],['entry_date','التاريخ'],['payment_method','طريقة الدفع']]},
 sales:{title:'المبيعات',table:'sales',fields:[['invoice_number','رقم الفاتورة'],['total','الإجمالي'],['paid','المدفوع'],['entry_date','التاريخ'],['payment_method','طريقة الدفع']]},
 purchases:{title:'المشتريات',table:'purchases',fields:[['invoice_number','رقم الفاتورة'],['total','الإجمالي'],['paid','المدفوع'],['entry_date','التاريخ'],['payment_method','طريقة الدفع']]},
 journal_entries:{title:'القيود اليومية',table:'journal_entries',fields:[['description','البيان'],['entry_date','التاريخ'],['reference','المرجع']]},
 reports:{title:'التقارير',table:null,fields:[]}
 };
-function msg(el,s,err=false){el.innerHTML='<div class="status '+(err?'error':'')+'">'+s+'</div>'}
+function msg(el,s,err=false){el.innerHTML='<div class="status '+(err?'error':'')+'">'+esc(s)+'</div>'}
+async function sendPasswordReset(){
+ const email=document.getElementById('email').value.trim();
+ const target=document.getElementById('authMsg');
+ if(!email)return msg(target,'اكتب بريدك الإلكتروني أولاً',true);
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+ if(error)return msg(target,error.message,true);
+ msg(target,'إذا كان البريد مسجلاً، ستصلك رسالة تحتوي على رابط تعيين كلمة مرور جديدة.');
+}
+function showPasswordRecovery(){
+ document.getElementById('auth').classList.remove('hidden');
+ document.getElementById('app').classList.add('hidden');
+ document.getElementById('recoveryBox').classList.remove('hidden');
+ document.getElementById('authMsg').innerHTML='';
+}
+async function saveNewPassword(){
+ const password=document.getElementById('newPassword').value;
+ const confirm=document.getElementById('confirmPassword').value;
+ const target=document.getElementById('recoveryMsg');
+ if(password.length<6)return msg(target,'كلمة المرور يجب أن تكون 6 أحرف على الأقل',true);
+ if(password!==confirm)return msg(target,'كلمتا المرور غير متطابقتين',true);
+ const {error}=await sb.auth.updateUser({password});
+ if(error)return msg(target,error.message,true);
+ document.getElementById('newPassword').value='';
+ document.getElementById('confirmPassword').value='';
+ msg(target,'تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.');
+}
+sb.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY')showPasswordRecovery();
+});
 async function signIn(){let email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;let {data,error}=await sb.auth.signInWithPassword({email,password});if(error)return msg(document.getElementById('authMsg'),error.message,true);await boot(data.user)}
 async function signUp(){let email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(password.length<6)return msg(document.getElementById('authMsg'),'كلمة المرور يجب أن تكون 6 أحرف على الأقل',true);let {data,error}=await sb.auth.signUp({email,password});if(error)return msg(document.getElementById('authMsg'),error.message,true);if(!data.user)return msg(document.getElementById('authMsg'),'افتح رسالة التأكيد في بريدك الإلكتروني ثم سجّل الدخول');await boot(data.user)}
 async function boot(user){currentUser=user;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');let {data:mem,error}=await sb.from('organization_members').select('organization_id, organizations(id,name)').eq('user_id',user.id).limit(1).maybeSingle();if(error){msg(document.getElementById('pageMsg'),error.message,true);return}if(mem?.organization_id){orgId=mem.organization_id;document.getElementById('orgLabel').textContent=mem.organizations?.name||'المؤسسة'}else{let {data:org,error:e}=await sb.from('organizations').insert({name:'مؤسستي',created_by:user.id}).select('id,name').single();if(e){alert('تعذر إنشاء المؤسسة: '+e.message);return}orgId=org.id;let {error:me}=await sb.from('organization_members').insert({organization_id:orgId,user_id:user.id,role:'owner'});if(me){alert('تم إنشاء المؤسسة لكن تعذرت إضافة العضوية: '+me.message);return}document.getElementById('orgLabel').textContent=org.name}await refreshPage()}
