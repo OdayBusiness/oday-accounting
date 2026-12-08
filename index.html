@@ -593,3 +593,302 @@ document.querySelectorAll('[data-search]').forEach(inp=>inp.oninput=()=>{
 </script>
 </body>
 </html>
+// ODAY SALES INVOICE - COMPLETE PATCH
+
+const oldOpenModal = openModal;
+const oldRecordSubmit = $('recordForm').onsubmit;
+const oldSalesLoad = load;
+
+load = async function(type) {
+    const rows = await oldSalesLoad(type);
+    if (type === 'sales') {
+        rows.forEach(r => r.entry_date = r.invoice_date);
+    }
+    return rows;
+};
+
+let saleLineNumber = 0;
+
+function saleProductOptions() {
+    return '<option value="">اختر الصنف</option>' +
+        (cache.products || [])
+        .filter(p => p.is_active !== false)
+        .map(p => `<option value="${p.id}">${esc(p.name)} — المتوفر: ${Number(p.quantity || 0)}</option>`)
+        .join('');
+}
+
+function updateSaleTotals() {
+    let subtotal = 0;
+    let lineDiscount = 0;
+
+    document.querySelectorAll('.sale-line').forEach(row => {
+        const qty = Number(row.querySelector('.sale-qty').value || 0);
+        const price = Number(row.querySelector('.sale-price').value || 0);
+        const discount = Number(row.querySelector('.sale-discount').value || 0);
+        const gross = qty * price;
+        const total = Math.max(0, gross - discount);
+
+        row.querySelector('.sale-line-total').textContent = money(total);
+        subtotal += gross;
+        lineDiscount += discount;
+    });
+
+    const invoiceDiscount = Number($('saleInvoiceDiscount')?.value || 0);
+    const total = subtotal - lineDiscount - invoiceDiscount;
+
+    $('saleSubtotal').textContent = money(subtotal);
+    $('saleDiscountTotal').textContent = money(lineDiscount + invoiceDiscount);
+    $('saleGrandTotal').textContent = money(total);
+
+    return { subtotal, lineDiscount, invoiceDiscount, total };
+}
+
+function addSaleLine() {
+    const row = document.createElement('tr');
+    row.className = 'sale-line';
+
+    row.innerHTML = `
+        <td>
+            <select class="sale-product" required>
+                ${saleProductOptions()}
+            </select>
+        </td>
+        <td><input class="sale-qty" type="number" min="0.001" step="0.001" value="1"></td>
+        <td><input class="sale-price" type="number" min="0" step="0.01" value="0"></td>
+        <td><input class="sale-discount" type="number" min="0" step="0.01" value="0"></td>
+        <td class="sale-line-total">${money(0)}</td>
+        <td><button type="button" class="danger sale-remove">حذف</button></td>
+    `;
+
+    $('saleLines').appendChild(row);
+
+    const product = row.querySelector('.sale-product');
+    const qty = row.querySelector('.sale-qty');
+    const price = row.querySelector('.sale-price');
+    const discount = row.querySelector('.sale-discount');
+
+    product.onchange = () => {
+        const p = (cache.products || []).find(x => x.id === product.value);
+        if (p) price.value = Number(p.sale_price || 0);
+        updateSaleTotals();
+    };
+
+    [qty, price, discount].forEach(input => {
+        input.oninput = updateSaleTotals;
+    });
+
+    row.querySelector('.sale-remove').onclick = () => {
+        row.remove();
+        updateSaleTotals();
+    };
+
+    updateSaleTotals();
+}
+
+openModal = function(type) {
+    if (type !== 'sales') return oldOpenModal(type);
+
+    currentType = 'sales';
+    saleLineNumber = 0;
+
+    $('modalTitle').textContent = 'إضافة فاتورة مبيعات';
+    $('modalNotice').textContent = 'أدخل بيانات الفاتورة وأضف الأصناف والكميات.';
+
+    const customers = cache.customers || [];
+
+    $('formFields').innerHTML = `
+        <div class="field">
+            <label>تاريخ الفاتورة</label>
+            <input id="saleDate" type="date" value="${today()}" required>
+        </div>
+
+        <div class="field">
+            <label>رقم الفاتورة</label>
+            <input id="saleInvoiceNumber" required>
+        </div>
+
+        <div class="field">
+            <label>العميل (اختياري)</label>
+            <select id="saleCustomer">
+                <option value="">بدون عميل</option>
+                ${customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+            </select>
+        </div>
+
+        <div class="field">
+            <label>طريقة الدفع</label>
+            <select id="salePayment">
+                <option value="نقدي">نقدي</option>
+                <option value="فيزا">فيزا</option>
+                <option value="آجل">آجل</option>
+                <option value="تحويل">تحويل</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>المدفوع</label>
+            <input id="salePaid" type="number" min="0" step="0.01" value="0">
+        </div>
+
+        <div class="field">
+            <label>خصم الفاتورة</label>
+            <input id="saleInvoiceDiscount" type="number" min="0" step="0.01" value="0">
+        </div>
+
+        <div class="field full">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b>بنود الفاتورة</b>
+                <button type="button" class="secondary" id="addSaleLineBtn">＋ إضافة صنف</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
+                            <th>الخصم</th>
+                            <th>الإجمالي</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="saleLines"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="field full">
+            <label>ملاحظات</label>
+            <textarea id="saleNotes"></textarea>
+        </div>
+
+        <div class="field full">
+            <div class="totals">
+                <div class="total-box">المجموع قبل الخصم<b id="saleSubtotal">${money(0)}</b></div>
+                <div class="total-box">إجمالي الخصم<b id="saleDiscountTotal">${money(0)}</b></div>
+                <div class="total-box">الصافي النهائي<b id="saleGrandTotal">${money(0)}</b></div>
+            </div>
+        </div>
+    `;
+
+    $('addSaleLineBtn').onclick = addSaleLine;
+    $('saleInvoiceDiscount').oninput = updateSaleTotals;
+
+    addSaleLine();
+    $('modal').classList.add('open');
+};
+
+$('recordForm').onsubmit = async function(e) {
+    if (currentType !== 'sales') {
+        return oldRecordSubmit.call(this, e);
+    }
+
+    e.preventDefault();
+
+    const lines = [...document.querySelectorAll('.sale-line')].map(row => {
+        const productId = row.querySelector('.sale-product').value;
+        const product = (cache.products || []).find(p => p.id === productId);
+
+        const quantity = Number(row.querySelector('.sale-qty').value || 0);
+        const unitPrice = Number(row.querySelector('.sale-price').value || 0);
+        const discount = Number(row.querySelector('.sale-discount').value || 0);
+
+        return {
+            product,
+            product_id: productId,
+            quantity,
+            unit_price: unitPrice,
+            discount,
+            line_total: quantity * unitPrice - discount
+        };
+    });
+
+    if (!lines.length || lines.some(l =>
+        !l.product || l.quantity <= 0 || l.unit_price < 0 ||
+        l.discount < 0 || l.discount > l.quantity * l.unit_price
+    )) {
+        toast('تأكد من اختيار الأصناف وإدخال الكميات والأسعار والخصومات بشكل صحيح');
+        return;
+    }
+
+    const totals = updateSaleTotals();
+    const paid = Number($('salePaid').value || 0);
+
+    if (totals.invoiceDiscount < 0 ||
+        totals.invoiceDiscount > totals.subtotal - totals.lineDiscount) {
+        toast('خصم الفاتورة غير صحيح');
+        return;
+    }
+
+    if (totals.total < 0 || paid < 0 || paid > totals.total) {
+        toast('راجع الإجمالي والمبلغ المدفوع');
+        return;
+    }
+
+    const invoice = {
+        organization_id: orgId,
+        invoice_number: $('saleInvoiceNumber').value.trim(),
+        invoice_date: $('saleDate').value,
+        customer_id: $('saleCustomer').value || null,
+        subtotal: totals.subtotal,
+        discount: totals.lineDiscount + totals.invoiceDiscount,
+        total: totals.total,
+        paid,
+        payment_method: $('salePayment').value,
+        notes: $('saleNotes').value.trim() || null
+    };
+
+    if (!invoice.invoice_number) {
+        toast('أدخل رقم الفاتورة');
+        return;
+    }
+
+    $('saveBtn').disabled = true;
+    $('saveBtn').textContent = 'جارٍ الحفظ...';
+
+    let saleId = null;
+
+    try {
+        const header = await db.from('sales')
+            .insert(invoice)
+            .select('id')
+            .single();
+
+        if (header.error) throw header.error;
+        saleId = header.data.id;
+
+        const itemRows = lines.map(l => ({
+            organization_id: orgId,
+            sale_id: saleId,
+            product_id: l.product_id,
+            description: l.product.name,
+            quantity: l.quantity,
+            unit_price: l.unit_price,
+            discount: l.discount,
+            line_total: l.line_total
+        }));
+
+        const saved = await db.from('sale_items').insert(itemRows);
+
+        if (saved.error) {
+            await db.from('sales').delete()
+                .eq('id', saleId)
+                .eq('organization_id', orgId);
+            throw saved.error;
+        }
+
+        $('modal').classList.remove('open');
+        toast('تم حفظ فاتورة المبيعات وبنودها وترحيل حركة المخزون');
+
+        await refreshType('sales');
+        await refreshDashboard();
+
+    } catch (err) {
+        $('modalNotice').textContent = 'تعذر حفظ الفاتورة: ' + err.message;
+        toast('فشل حفظ الفاتورة: ' + err.message);
+    } finally {
+        $('saveBtn').disabled = false;
+        $('saveBtn').textContent = 'حفظ';
+    }
+};
