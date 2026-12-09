@@ -149,8 +149,85 @@
 </section>
 
 <section class="page" id="reports">
- <div class="section-head"><div><h3>التقارير</h3><p>ملخص السجلات المتاحة</p></div><button class="secondary" id="refresh">تحديث البيانات</button></div>
- <div class="panel"><p class="muted">الربح المعروض في لوحة التحكم تقريبي. التقارير المحاسبية النهائية تتطلب استكمال ترحيل جميع أنواع العمليات إلى القيود والحسابات.</p></div>
+  <div class="section-head">
+    <div>
+      <h3>التقارير</h3>
+      <p>تقارير المبيعات والمشتريات والمصروفات والأرصدة</p>
+    </div>
+    <button class="secondary" id="refresh">تحديث البيانات</button>
+  </div>
+
+  <div class="panel">
+    <div class="form-grid">
+      <div>
+        <label>من تاريخ</label>
+        <input type="date" id="reportFrom">
+      </div>
+      <div>
+        <label>إلى تاريخ</label>
+        <input type="date" id="reportTo">
+      </div>
+    </div>
+    <button class="primary" id="runReports">عرض التقرير</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>إجمالي المبيعات</span>
+      <strong id="rSales">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>إجمالي المشتريات</span>
+      <strong id="rPurchases">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>إجمالي المصروفات</span>
+      <strong id="rExpenses">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>المؤشر التقريبي</span>
+      <strong id="rResult">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>المبالغ المقبوضة</span>
+      <strong id="rReceived">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>المبالغ المدفوعة</span>
+      <strong id="rPaid">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>ديون العملاء</span>
+      <strong id="rCustomerDebt">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>ديون الموردين</span>
+      <strong id="rSupplierDebt">0.00</strong>
+    </div>
+    <div class="stat-card">
+      <span>قيمة المخزون بالتكلفة</span>
+      <strong id="rStock">0.00</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>تفاصيل التقرير</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>البيان</th>
+            <th>العدد</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="reportDetails">
+          <tr><td colspan="3">اضغط عرض التقرير</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">ملاحظة: المؤشر التقريبي = المبيعات − المشتريات − المصروفات، وليس صافي ربح محاسبي نهائي. قيمة المخزون محسوبة حسب كميات وأسعار الشراء المسجلة.</p>
+  </div>
 </section>
 </main>
 </div>
@@ -221,6 +298,82 @@
 
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ /* ODAY ACCOUNTING - REPORTS */
+function reportDateValue(value){
+ return String(value||'').slice(0,10);
+}
+
+function reportInRange(row,dateField,from,to){
+ const date=reportDateValue(row[dateField]);
+ return date && (!from||date>=from) && (!to||date<=to);
+}
+
+function reportSum(rows,field){
+ return rows.reduce((sum,row)=>sum+Number(row[field]||0),0);
+}
+
+function setReportValue(id,value){
+ const el=document.getElementById(id);
+ if(el)el.textContent=money(value);
+}
+
+function setReportText(id,value){
+ const el=document.getElementById(id);
+ if(el)el.textContent=value;
+}
+
+function currentMonthRange(){
+ const now=new Date();
+ return {
+  from:new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10),
+  to:now.toISOString().slice(0,10)
+ };
+}
+
+function renderReports(){
+ const from=document.getElementById('reportFrom')?.value||'';
+ const to=document.getElementById('reportTo')?.value||'';
+
+ const sales=(cache.sales||[]).filter(r=>reportInRange(r,'invoice_date',from,to));
+ const purchases=(cache.purchases||[]).filter(r=>reportInRange(r,'invoice_date',from,to));
+ const expenses=(cache.expenses||[]).filter(r=>reportInRange(r,'expense_date',from,to));
+
+ const salesTotal=reportSum(sales,'total');
+ const salesPaid=reportSum(sales,'paid');
+ const purchasesTotal=reportSum(purchases,'total');
+ const purchasesPaid=reportSum(purchases,'paid');
+ const expensesTotal=reportSum(expenses,'amount');
+
+ setReportValue('reportSales',salesTotal);
+ setReportValue('reportReceived',salesPaid);
+ setReportValue('reportCustomerDebt',salesTotal-salesPaid);
+ setReportValue('reportPurchases',purchasesTotal);
+ setReportValue('reportSupplierPaid',purchasesPaid);
+ setReportValue('reportSupplierDebt',purchasesTotal-purchasesPaid);
+ setReportValue('reportExpenses',expensesTotal);
+ setReportValue('reportNet',salesPaid-purchasesPaid-expensesTotal);
+
+ const rows=[
+  ...sales.map(r=>({date:r.invoice_date,type:'مبيعات',description:r.invoice_number||'فاتورة مبيعات',amount:r.total})),
+  ...purchases.map(r=>({date:r.invoice_date,type:'مشتريات',description:r.invoice_number||'فاتورة مشتريات',amount:r.total})),
+  ...expenses.map(r=>({date:r.expense_date,type:'مصروف',description:r.description||'مصروف',amount:r.amount}))
+ ].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+
+ const body=document.getElementById('reportRows');
+ if(body){
+  body.innerHTML=rows.length?rows.map(r=>`
+   <tr>
+    <td>${cell(r.date)}</td>
+    <td>${cell(r.type)}</td>
+    <td>${cell(r.description)}</td>
+    <td>${money(r.amount)}</td>
+   </tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد عمليات خلال الفترة المحددة</td></tr>';
+ }
+}
+
+function refreshReports(){
+ renderReports();
+}
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
