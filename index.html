@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -88,7 +89,7 @@
   <article class="stat"><div class="stat-top">إجمالي المبيعات</div><strong id="sumSales">₪ 0.00</strong><small>فواتير المبيعات</small></article>
   <article class="stat"><div class="stat-top">إجمالي المشتريات</div><strong id="sumPurchases">₪ 0.00</strong><small>فواتير المشتريات</small></article>
   <article class="stat"><div class="stat-top">المصروفات</div><strong id="sumExpenses">₪ 0.00</strong><small>المصروفات المسجلة</small></article>
-  <article class="stat"><div class="stat-top">صافي الربح المرحّل</div><strong id="sumProfit">₪ 0.00</strong><small>حسب القيود اليومية المرحّلة</small></article>
+  <article class="stat"><div class="stat-top">صافي الربح التقريبي</div><strong id="sumProfit">₪ 0.00</strong><small>مؤشر أولي وليس قائمة دخل معتمدة</small></article>
  </div>
  <div class="grid-main">
   <div class="panel"><div class="panel-head"><h3>آخر العمليات</h3><span>السجلات الأخيرة</span></div><div class="table-wrap"><table><thead><tr><th>النوع</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
@@ -146,19 +147,10 @@
  <div class="section-head"><div><h3>دليل الحسابات</h3><p>الحسابات المالية للمؤسسة</p></div><button class="primary" data-add="accounts">＋ إضافة حساب</button></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>رمز الحساب</th><th>اسم الحساب</th><th>النوع</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="rows-accounts"></tbody></table></div></div>
 </section>
+
 <section class="page" id="reports">
- <div class="section-head"><div><h3>التقارير المحاسبية</h3><p>القيم محسوبة من القيود اليومية المرحلة فقط؛ تكلفة المبيعات القديمة تُقدّر بسعر الشراء الحالي للصنف عند عدم توفر تكلفة تاريخية محفوظة</p></div><div class="line-actions"><button class="secondary" id="refresh">تحديث التقارير</button><button class="primary" id="postOldOperations">ترحيل العمليات السابقة</button></div></div>
- <div class="stats">
-  <article class="stat"><div class="stat-top">إجمالي الإيرادات</div><strong id="reportRevenue">₪ 0.00</strong><small>من حسابات الإيرادات</small></article>
-  <article class="stat"><div class="stat-top">إجمالي المصروفات</div><strong id="reportExpenses">₪ 0.00</strong><small>من حسابات المصروفات</small></article>
-  <article class="stat"><div class="stat-top">صافي الربح / الخسارة</div><strong id="reportProfit">₪ 0.00</strong><small>الإيرادات ناقص المصروفات</small></article>
-  <article class="stat"><div class="stat-top">إجمالي الأصول</div><strong id="reportAssets">₪ 0.00</strong><small>الرصيد المدين الصافي</small></article>
- </div>
- <div class="panel" style="margin-bottom:14px"><div id="reportStatus" class="notice">جاري تحميل التقارير...</div></div>
- <div class="grid-main">
-  <div class="panel"><div class="panel-head"><h3>ميزان المراجعة</h3><span id="trialBalanceStatus">—</span></div><div class="table-wrap"><table><thead><tr><th>الرمز</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody id="trialBalanceRows"></tbody><tfoot><tr><th colspan="2">الإجمالي</th><th id="trialDebitTotal">₪ 0.00</th><th id="trialCreditTotal">₪ 0.00</th></tr></tfoot></table></div></div>
-  <div class="panel"><div class="panel-head"><h3>ملخص المركز المالي</h3></div><p>الأصول: <b id="balanceAssets">₪ 0.00</b></p><p>الخصوم: <b id="balanceLiabilities">₪ 0.00</b></p><p>حقوق الملكية: <b id="balanceEquity">₪ 0.00</b></p><p>ربح الفترة: <b id="balanceProfit">₪ 0.00</b></p><div class="notice" id="balanceCheck">يُعرض المركز المالي بناءً على القيود المتاحة.</div></div>
- </div>
+ <div class="section-head"><div><h3>التقارير</h3><p>ملخص السجلات المتاحة</p></div><button class="secondary" id="refresh">تحديث البيانات</button></div>
+ <div class="panel"><p class="muted">الربح المعروض في لوحة التحكم تقريبي. التقارير المحاسبية النهائية تتطلب استكمال ترحيل جميع أنواع العمليات إلى القيود والحسابات.</p></div>
 </section>
 </main>
 </div>
@@ -228,7 +220,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
@@ -245,7 +236,7 @@ const defs={
  suppliers:{table:'suppliers',title:'مورد',fields:[['name','اسم المورد','text',1],['phone','رقم الهاتف','tel'],['address','العنوان','text'],['opening_balance','الرصيد الافتتاحي','number']]},
  products:{table:'products',title:'صنف',fields:[['name','اسم الصنف','text',1],['barcode','الباركود','text'],['sku','رمز الصنف','text'],['unit','الوحدة','text',1],['purchase_price','سعر الشراء','number',1],['sale_price','سعر البيع','number',1],['quantity','الكمية','number',1],['minimum_quantity','حد التنبيه','number'],['is_active','الصنف نشط','select',1,['true','false']] ]},
  expenses:{table:'expenses',title:'مصروف',fields:[['expense_date','التاريخ','date',1],['description','البيان','text',1],['category','التصنيف','text'],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','تحويل']]]},
- cash:{table:'cash_transactions',title:'حركة صندوق',fields:[['transaction_date','التاريخ','date',1],['transaction_type','نوع الحركة','select',1,['قبض','صرف']],['description','البيان','text',1],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','تحويل']],['counter_account_id','الحساب المقابل','account',1]]},
+ cash:{table:'cash_transactions',title:'حركة صندوق',fields:[['transaction_date','التاريخ','date',1],['transaction_type','نوع الحركة','select',1,['قبض','صرف']],['description','البيان','text',1],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','تحويل']]]},
  accounts:{table:'accounts',title:'حساب',fields:[['code','رمز الحساب','text',1],['name','اسم الحساب','text',1],['account_type','نوع الحساب','select',1,['أصول','خصوم','حقوق ملكية','إيرادات','مصروفات']],['is_active','الحساب نشط','select',1,['true','false']] ]},
  sales:{table:'sales',title:'فاتورة مبيعات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['customer_id','العميل','customer',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','آجل','تحويل']]]},
  purchases:{table:'purchases',title:'فاتورة مشتريات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['supplier_id','المورد','supplier',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','آجل','تحويل']]]}
@@ -280,7 +271,23 @@ $('saveNewPassword').onclick=async()=>{
  $('authError').style.color='#07845f';
  $('authError').textContent='تم تغيير كلمة المرور. سجّل الدخول الآن.';
 };
-  try{
+
+db.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  $('auth').style.display='flex';$('app').style.display='none';
+  $('recoveryFields').style.display='block';
+  $('authSubmit').style.display='none';
+  $('authToggle').style.display='none';
+  $('forgotPassword').style.display='none';
+  $('authError').textContent='أدخل كلمة المرور الجديدة مرتين.';
+ }
+});
+
+$('authSubmit').onclick=async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){$('authError').textContent='أدخل البريد وكلمة المرور';return}
+ $('authSubmit').disabled=true;
+ try{
   let r;
   if(signup){
    r=await db.auth.signUp({email,password});
@@ -325,7 +332,7 @@ async function showApp(){
  await refreshAll();
 }
 
-// لا نستعيد جلسة قديمة تلقائياً: كل فتح جديد للبرنامج يبدأ بشاشة تسجيل الدخول.
+// يبدأ الموقع بشاشة تسجيل الدخول.
 $('auth').style.display='flex';
 $('app').style.display='none';
 
@@ -371,18 +378,17 @@ function renderRows(type){
 
 async function removeRow(type,id){
  if(!confirm('متأكد من حذف السجل؟'))return;
- if(['expenses','cash'].includes(type)){const linked=await findAutoJournal(type,id);if(linked){toast('هذه العملية مُرحّلة محاسبياً ولا يمكن حذفها مباشرة. سجّل قيد تصحيح بدلاً من حذفها.');return}}
  const {error}=await db.from(defs[type].table).delete().eq('id',id).eq('organization_id',orgId);
  if(error){toast('فشل الحذف: '+error.message);return}
  toast('تم الحذف');
  await refreshType(type);await refreshDashboard();
 }
 window.removeRow=removeRow;
+
 async function removeInvoiceRow(type,id){
  if(!['sales','purchases'].includes(type))return;
  if(!confirm('حذف الفاتورة وبنودها وعكس أثرها على المخزون؟'))return;
  const isSale=type==='sales',table=type,itemsTable=isSale?'sale_items':'purchase_items',fk=isSale?'sale_id':'purchase_id';
- const linked=await findAutoJournal(type,id);if(linked){toast('الفاتورة مُرحّلة محاسبياً؛ لا تحذفها مباشرة حتى لا يختل دفتر الأستاذ. استخدم قيد تصحيح.');return}
  let changed=[],movementIds=[];
  try{
   const h=await db.from(table).select('invoice_number,invoice_date').eq('id',id).eq('organization_id',orgId).single();if(h.error)throw h.error;
@@ -403,7 +409,13 @@ async function removeInvoiceRow(type,id){
  }
 }
 window.removeInvoiceRow=removeInvoiceRow;
-async function editRow(type,id){const record=(cache[type]||[]).find(x=>x.id===id);if(!record)return;if(type==='sales'||type==='purchases'){toast('تعديل الفاتورة وبنودها يحتاج محرر الفاتورة الكامل.');return}if(['expenses','cash'].includes(type)&&await findAutoJournal(type,id)){toast('هذه العملية مُرحّلة محاسبياً؛ لا تعدّلها مباشرة حتى لا تختلف القيود عن السجل.');return}await openModal(type,record)}
+
+async function editRow(type,id){
+ const record=(cache[type]||[]).find(x=>x.id===id);
+ if(!record)return;
+ if(type==='sales'||type==='purchases'){toast('تعديل الفاتورة وبنودها يحتاج محرر الفاتورة؛ لن نغيّر رأس الفاتورة وحده حتى لا يختل المخزون.');return}
+ await openModal(type,record)
+}
 window.editRow=editRow;
 
 async function openModal(type,record=null){
@@ -430,9 +442,6 @@ async function openModal(type,record=null){
    if(!records.length) input=`<select name="${key}"><option value="">لا يوجد ${kind==='supplier'?'موردون':'عملاء'} مسجلون</option></select>`;
   }else if(kind==='select'){
    input=`<select name="${key}" ${required?'required':''}>${opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
-  }else if(kind==='account'){
-   const list=(cache.accounts||[]).filter(a=>a.is_active!==false);
-   input=`<select name="${key}" required><option value="">اختر الحساب المقابل</option>${list.map(a=>`<option value="${esc(a.id)}">${esc(a.code)} - ${esc(a.name)}</option>`).join('')}</select>`;
   }else{
    input=`<input name="${key}" type="${kind}" ${required?'required':''} ${kind==='number'?'step="0.01"':''} ${['entry_date','invoice_date','expense_date','transaction_date'].includes(key)?'value="'+today()+'"':''}>`;
   }
@@ -441,48 +450,35 @@ async function openModal(type,record=null){
  if(record){for(const [key] of d.fields){const el=$('formFields').querySelector(`[name="${key}"]`);if(el && record[key]!==undefined)el.value=String(record[key]??'');}}
  $('modal').classList.add('open');
 }
- document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));
 $('cancelModal').onclick=()=>$('modal').classList.remove('open');
 
 $('recordForm').onsubmit=async e=>{
  e.preventDefault();
- const type=currentType,d=defs[type],fd=new FormData(e.target),row={organization_id:orgId};
+ const d=defs[currentType],fd=new FormData(e.target),row={organization_id:orgId};
  for(const [k,v] of fd.entries()){
   if(k==='supplier_id'||k==='customer_id'){row[k]=v||null;continue}
   row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)?(v===''?0:Number(v)):(k==='is_active'?v==='true':v);
  }
- if(['sales','purchases'].includes(type)){
-  row.subtotal=Number(row.total||0);row.discount=0;
+ if(['sales','purchases'].includes(currentType)){
+  row.subtotal=Number(row.total||0);
+  row.discount=0;
   row.status=Number(row.paid||0)>=Number(row.total||0)?'paid':(Number(row.paid||0)>0?'partial':'unpaid');
   if(Number(row.paid||0)>Number(row.total||0)){$('modalNotice').textContent='المبلغ المدفوع لا يجوز أن يتجاوز إجمالي الفاتورة.';return}
   if(Number(row.total||0)<=0||Number(row.paid||0)<0){$('modalNotice').textContent='تأكد من أن إجمالي الفاتورة موجب والمدفوع غير سالب.';return}
  }
- if(type==='cash'&& !row.counter_account_id){$('modalNotice').textContent='اختر الحساب المقابل للحركة حتى يتم تسجيلها محاسبياً.';return}
- if(editingId && ['expenses','cash'].includes(type)){
-  const posted=await findAutoJournal(type,editingId);
-  if(posted){$('modalNotice').textContent='هذه العملية مُرحّلة محاسبياً. لا تعدّلها مباشرة؛ سجّل عملية تصحيح أو راجع القيد المرتبط.';return}
- }
  $('saveBtn').disabled=true;
- let savedId=null,created=false;
  try{
-  if(editingId){
-   const result=await db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId).select('id').single();
-   if(result.error)throw result.error;savedId=editingId;
-  }else{
-   const result=await db.from(d.table).insert(row).select('id').single();
-   if(result.error)throw result.error;savedId=result.data.id;created=true;
-  }
-  if(type==='expenses') await postExpenseJournal({...row,id:savedId});
-  if(type==='cash') await postCashJournal({...row,id:savedId});
+  let query=editingId?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId):db.from(d.table).insert(row);
+  const {error}=await query;
+  if(error)throw error;
   $('modal').classList.remove('open');e.target.reset();editingId=null;
-  toast('تم الحفظ وترحيل العملية محاسبياً');
-  await refreshType(type);await refreshDashboard();
- }catch(err){
-  if(created&&savedId){await db.from(d.table).delete().eq('id',savedId).eq('organization_id',orgId)}
-  $('modalNotice').textContent='تعذر الحفظ أو الترحيل: '+err.message;toast('لم يتم الحفظ: '+err.message)
- }finally{$('saveBtn').disabled=false}
+  toast('تم الحفظ بنجاح');
+  await refreshType(currentType);await refreshDashboard();
+ }catch(err){$('modalNotice').textContent='تعذر الحفظ: '+err.message;toast('لم يتم الحفظ: '+err.message)}
+ finally{$('saveBtn').disabled=false}
 };
-
 
 let invoiceKind=null,invoiceLines=[];
 function openInvoiceModal(type){
@@ -519,53 +515,72 @@ function updateInvoiceTotals(){
  $('saveInvoice').disabled=!lines.length||lines.some(l=>!l.description||l.quantity<=0||l.unit_price<0||l.discount>l.quantity*l.unit_price)||total<=0||paid>total;
  return {lines,subtotal,discount:lineDiscount+extra,total,paid};
 }
-$('addInvoiceLine').onclick=addInvoiceLine;$('invDiscount').oninput=updateInvoiceTotals;$('invPaid').oninput=updateInvoiceTotals;
+$('addInvoiceLine').onclick=addInvoiceLine;
+$('invDiscount').oninput=updateInvoiceTotals;
+$('invPaid').oninput=updateInvoiceTotals;
 $('cancelInvoice').onclick=()=>$('invoiceModal').classList.remove('open');
+
 $('invoiceForm').onsubmit=async e=>{
- e.preventDefault();const v=updateInvoiceTotals();if($('saveInvoice').disabled)return;
+ e.preventDefault();
+ const v=updateInvoiceTotals();if($('saveInvoice').disabled)return;
  const isSale=invoiceKind==='sales',table=isSale?'sales':'purchases',itemsTable=isSale?'sale_items':'purchase_items',partyKey=isSale?'customer_id':'supplier_id';
- $('saveInvoice').disabled=true;$('saveInvoice').textContent='جارٍ الحفظ...';let headerId=null,movementIds=[],applied=[],autoJournalId=null;
+ $('saveInvoice').disabled=true;$('saveInvoice').textContent='جارٍ الحفظ...';
+ let headerId=null,movementIds=[],applied=[];
  try{
-  // Validate stock before creating a sales invoice.
   const grouped={};
   for(const line of v.lines){if(!line.product_id)continue;grouped[line.product_id]=(grouped[line.product_id]||0)+line.quantity;}
   const products=cache.products||[];
-  if(isSale){for(const [pid,qty] of Object.entries(grouped)){const product=products.find(p=>p.id===pid);if(!product)throw new Error('أحد الأصناف لم يعد موجوداً في المخزون');if(Number(product.quantity||0)<qty)throw new Error('الكمية المتوفرة من '+product.name+' غير كافية. المتوفر: '+Number(product.quantity||0));}}
-  const header={organization_id:orgId,invoice_date:$('invDate').value,invoice_number:$('invNumber').value.trim(),[partyKey]:$('invParty').value||null,subtotal:v.subtotal,discount:v.discount,total:v.total,paid:v.paid,payment_method:$('invPayment').value,status:v.paid>=v.total?'paid':(v.paid>0?'partial':'unpaid')};
-  const h=await db.from(table).insert(header).select('id').single();if(h.error)throw h.error;headerId=h.data.id;
-  const itemsForJournal=v.lines.map(l=>{
-   const p=products.find(x=>x.id===l.product_id);
-   return {organization_id:orgId,[isSale?'sale_id':'purchase_id']:headerId,product_id:l.product_id,description:l.description,quantity:l.quantity,unit_price:l.unit_price,discount:l.discount,line_total:l.line_total,_cost_price:Number(p?.purchase_price||0)};
-  });
-  // _cost_price is only used to calculate cost of goods sold; it is not sent to the database.
-  const items=itemsForJournal.map(({_cost_price,...row})=>row);
-  autoJournalId=await postInvoiceJournal(isSale?'sales':'purchases',headerId,header,itemsForJournal);
-  const saved=await db.from(itemsTable).insert(items);if(saved.error)throw saved.error;
-    // Sales stock is posted by the existing Supabase AFTER INSERT trigger on sale_items.
-  // Do not insert a second stock movement or update products here, or inventory is deducted twice.
-  if(!isSale){
-   const movements=v.lines.filter(l=>l.product_id).map(l=>({organization_id:orgId,product_id:l.product_id,movement_date:$('invDate').value,movement_type:'purchase',quantity_in:l.quantity,quantity_out:0,unit_cost:l.unit_price,notes:'فاتورة مشتريات '+$('invNumber').value.trim()}));
-   if(movements.length){const mr=await db.from('stock_movements').insert(movements).select('id');if(mr.error)throw mr.error;movementIds=(mr.data||[]).map(x=>x.id);}
-   const groupedCost={};
-   const extraDiscount=Math.max(0,v.discount-v.lines.reduce((n,l)=>n+l.discount,0));
-   for(const line of v.lines){if(!line.product_id)continue;const gross=line.quantity*line.unit_price;const allocatedExtra=v.subtotal>0?extraDiscount*(gross/v.subtotal):0;groupedCost[line.product_id]=(groupedCost[line.product_id]||0)+Math.max(0,gross-line.discount-allocatedExtra);}
+  if(isSale){
    for(const [pid,qty] of Object.entries(grouped)){
-    const product=products.find(p=>p.id===pid),oldQty=Number(product.quantity||0),oldCost=Number(product.purchase_price||0),next=oldQty+qty;
-    const averageCost=next>0?((oldQty*oldCost)+Number(groupedCost[pid]||0))/next:oldCost;
-    const upd=await db.from('products').update({quantity:next,purchase_price:averageCost}).eq('id',pid).eq('organization_id',orgId);
-    if(upd.error)throw upd.error;applied.push({id:pid,old:oldQty,oldCost});product.quantity=next;product.purchase_price=averageCost;
+    const product=products.find(p=>p.id===pid);
+    if(!product)throw new Error('أحد الأصناف لم يعد موجوداً في المخزون');
+    if(Number(product.quantity||0)<qty)throw new Error('الكمية المتوفرة من '+product.name+' غير كافية. المتوفر: '+Number(product.quantity||0));
    }
   }
-  $('invoiceModal').classList.remove('open');toast(isSale?'تم حفظ فاتورة المبيعات وترحيل المخزون عبر قاعدة البيانات':'تم حفظ فاتورة المشتريات وتحديث المخزون');await refreshType(invoiceKind);await load('products');await refreshType('products');await refreshDashboard();
+  const header={organization_id:orgId,invoice_date:$('invDate').value,invoice_number:$('invNumber').value.trim(),[partyKey]:$('invParty').value||null,subtotal:v.subtotal,discount:v.discount,total:v.total,paid:v.paid,payment_method:$('invPayment').value,status:v.paid>=v.total?'paid':(v.paid>0?'partial':'unpaid')};
+  const h=await db.from(table).insert(header).select('id').single();
+  if(h.error)throw h.error;
+  headerId=h.data.id;
+  const items=v.lines.map(l=>({organization_id:orgId,[isSale?'sale_id':'purchase_id']:headerId,product_id:l.product_id,description:l.description,quantity:l.quantity,unit_price:l.unit_price,discount:l.discount,line_total:l.line_total}));
+  const saved=await db.from(itemsTable).insert(items);
+  if(saved.error)throw saved.error;
+
+  // حركة مخزون المبيعات تتم بواسطة Trigger الموجود في Supabase عند إضافة sale_items.
+  // لا نضيف حركة ثانية حتى لا تخصم الكمية مرتين.
+  if(!isSale){
+   const movements=v.lines.filter(l=>l.product_id).map(l=>({organization_id:orgId,product_id:l.product_id,movement_date:$('invDate').value,movement_type:'purchase',quantity_in:l.quantity,quantity_out:0,unit_cost:l.unit_price,notes:'فاتورة مشتريات '+$('invNumber').value.trim()}));
+   if(movements.length){
+    const mr=await db.from('stock_movements').insert(movements).select('id');
+    if(mr.error)throw mr.error;
+    movementIds=(mr.data||[]).map(x=>x.id);
+   }
+   for(const [pid,qty] of Object.entries(grouped)){
+    const product=products.find(p=>p.id===pid),next=Number(product.quantity||0)+qty;
+    const upd=await db.from('products').update({quantity:next}).eq('id',pid).eq('organization_id',orgId);
+    if(upd.error)throw upd.error;
+    applied.push({id:pid,old:Number(product.quantity||0)});
+    product.quantity=next;
+   }
+  }
+  $('invoiceModal').classList.remove('open');
+  toast(isSale?'تم حفظ فاتورة المبيعات وترحيل المخزون عبر قاعدة البيانات':'تم حفظ فاتورة المشتريات وتحديث المخزون');
+  await refreshType(invoiceKind);await load('products');await refreshType('products');await refreshDashboard();
  }catch(err){
-  // Best-effort compensation keeps failed invoice attempts from leaving stock changes behind.
-  for(const p of applied.reverse()){await db.from('products').update({quantity:p.old,purchase_price:p.oldCost}).eq('id',p.id).eq('organization_id',orgId);const cached=(cache.products||[]).find(x=>x.id===p.id);if(cached){cached.quantity=p.old;cached.purchase_price=p.oldCost;}}
-  if(autoJournalId)await cleanupAutoJournal(autoJournalId);
+  for(const p of applied.reverse()){
+   await db.from('products').update({quantity:p.old}).eq('id',p.id).eq('organization_id',orgId);
+   const cached=(cache.products||[]).find(x=>x.id===p.id);if(cached)cached.quantity=p.old;
+  }
   if(movementIds.length)await db.from('stock_movements').delete().in('id',movementIds).eq('organization_id',orgId);
-  if(headerId){await db.from(itemsTable).delete().eq(isSale?'sale_id':'purchase_id',headerId).eq('organization_id',orgId);await db.from(table).delete().eq('id',headerId).eq('organization_id',orgId);}
-  $('invoiceNotice').textContent='تعذر حفظ الفاتورة: '+err.message;toast('لم يتم الحفظ: '+err.message)
+  if(headerId){
+   await db.from(itemsTable).delete().eq(isSale?'sale_id':'purchase_id',headerId).eq('organization_id',orgId);
+   await db.from(table).delete().eq('id',headerId).eq('organization_id',orgId);
+  }
+  $('invoiceNotice').textContent='تعذر حفظ الفاتورة: '+err.message;
+  toast('لم يتم الحفظ: '+err.message)
+ }finally{
+  $('saveInvoice').disabled=false;
+  $('saveInvoice').textContent='حفظ الفاتورة وبنودها';
  }
- finally{$('saveInvoice').disabled=false;$('saveInvoice').textContent='حفظ الفاتورة وبنودها';}
 };
 
 async function refreshType(type){await load(type);renderRows(type)}
@@ -574,170 +589,13 @@ async function safeLoad(type){
  catch(e){toast('مشكلة في '+type+': '+e.message);const el=$('rows-'+type);if(el)el.innerHTML=`<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`}
 }
 
-function accountIdByCode(code){
- const account=(cache.accounts||[]).find(a=>String(a.code)===String(code)&&a.is_active!==false);
- if(!account)throw new Error('الحساب رقم '+code+' غير موجود أو غير نشط في دليل الحسابات');
- return account.id;
-}
-function paymentAccountCode(method){
- const m=String(method||'').toLowerCase();
- if(m.includes('فيزا')||m==='visa'||m==='card')return '1130';
- if(m.includes('تحويل')||m==='transfer'||m==='bank')return '1120';
- return '1110';
-}
-function autoEntryNumber(sourceType,sourceId){return 'AUTO-'+String(sourceType).toUpperCase()+'-'+String(sourceId)}
-async function findAutoJournal(sourceType,sourceId){
- const {data,error}=await db.from('journal_entries').select('id,entry_number').eq('organization_id',orgId).eq('entry_number',autoEntryNumber(sourceType,sourceId)).maybeSingle();
- if(error)throw error;return data||null;
-}
-async function createJournalByReference(reference,entryDate,description,rawLines){
- const existing=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',reference).maybeSingle();
- if(existing.error)throw existing.error;if(existing.data)return existing.data.id;
- const lines=rawLines.filter(l=>Number(l.debit||0)>0||Number(l.credit||0)>0).map(l=>({
-  organization_id:orgId,account_id:l.account_id||accountIdByCode(l.code),description:l.description||description,debit:Number(l.debit||0),credit:Number(l.credit||0)
- }));
- if(lines.length<2)throw new Error('القيد الآلي يحتاج سطرين على الأقل');
- const debit=lines.reduce((n,l)=>n+l.debit,0),credit=lines.reduce((n,l)=>n+l.credit,0);
- if(debit<=0||Math.abs(debit-credit)>0.005)throw new Error('القيد الآلي غير متوازن ('+debit+' / '+credit+')');
- const head=await db.from('journal_entries').insert({organization_id:orgId,entry_number:reference,entry_date:entryDate||today(),description,total_debit:debit,total_credit:credit,status:'posted'}).select('id').single();
- if(head.error)throw head.error;
- const saved=await db.from('journal_entry_lines').insert(lines.map(l=>({...l,journal_entry_id:head.data.id})));
- if(saved.error){await db.from('journal_entries').delete().eq('id',head.data.id).eq('organization_id',orgId);throw saved.error;}
- return head.data.id;
-}
-async function cleanupAutoJournal(id){
- if(!id)return;
- const lines=await db.from('journal_entry_lines').delete().eq('journal_entry_id',id).eq('organization_id',orgId);
- if(lines.error)throw lines.error;
- const head=await db.from('journal_entries').delete().eq('id',id).eq('organization_id',orgId);
- if(head.error)throw head.error;
-}
-async function postInvoiceJournal(type,id,header,items){
- const isSale=type==='sales',total=Number(header.total||0),paid=Number(header.paid||0),remaining=Math.max(0,total-paid),method=header.payment_method;
- if(total<=0||paid<0||paid>total)throw new Error('إجمالي الفاتورة أو المدفوع غير صحيح');
- const lines=[];
- if(isSale){
-  const subtotal=Number(header.subtotal??(total+Number(header.discount||0))),discount=Number(header.discount||0);
-  if(paid>0)lines.push({code:paymentAccountCode(method),debit:paid,credit:0,description:'المبلغ المقبوض'});
-  if(remaining>0)lines.push({code:'1200',debit:remaining,credit:0,description:'ذمم العملاء'});
-  if(discount>0)lines.push({code:'5300',debit:discount,credit:0,description:'خصم مسموح به'});
-  lines.push({code:'4100',debit:0,credit:subtotal,description:'إيراد مبيعات البضاعة'});
-  const cost=items.reduce((sum,l)=>sum+Number(l.quantity||0)*Number(l._cost_price??l.cost_price??0),0);
-  if(cost>0){lines.push({code:'5100',debit:cost,credit:0,description:'تكلفة البضاعة المباعة'});lines.push({code:'1300',debit:0,credit:cost,description:'تخفيض مخزون البضاعة'});}
- }else{
-  if(remaining>0)lines.push({code:'2100',debit:0,credit:remaining,description:'ذمم الموردين'});
-  if(paid>0)lines.push({code:paymentAccountCode(method),debit:0,credit:paid,description:'المبلغ المدفوع للمورد'});
-  lines.push({code:'1300',debit:total,credit:0,description:'إضافة مخزون البضاعة'});
- }
- const entryId=await createJournalByReference(autoEntryNumber(type,id),header.invoice_date, (isSale?'ترحيل فاتورة مبيعات ':'ترحيل فاتورة مشتريات ')+(header.invoice_number||id),lines);
- return entryId;
-}
-async function postExpenseJournal(row){
- const amount=Number(row.amount||0);if(amount<=0)throw new Error('مبلغ المصروف يجب أن يكون أكبر من صفر');
- const lines=[{code:'5200',debit:amount,credit:0,description:row.category||'مصروف تشغيلي'},{code:paymentAccountCode(row.payment_method),debit:0,credit:amount,description:'سداد المصروف'}];
- return createJournalByReference(autoEntryNumber('expenses',row.id),row.expense_date,row.description||'مصروف',lines);
-}
-async function postCashJournal(row){
- const amount=Number(row.amount||0);if(amount<=0)throw new Error('مبلغ حركة الصندوق يجب أن يكون أكبر من صفر');
- if(!row.counter_account_id)throw new Error('اختر الحساب المقابل للحركة');
- const cashAccount=accountIdByCode(paymentAccountCode(row.payment_method));
- const other=String(row.counter_account_id);
- if(row.transaction_type==='قبض')return createJournalByReference(autoEntryNumber('cash',row.id),row.transaction_date,row.description||'سند قبض',[
-  {account_id:cashAccount,debit:amount,credit:0,description:'قبض '+row.description},
-  {account_id:other,debit:0,credit:amount,description:'الحساب المقابل'}
- ]);
- return createJournalByReference(autoEntryNumber('cash',row.id),row.transaction_date,row.description||'سند صرف',[
-  {account_id:other,debit:amount,credit:0,description:'الحساب المقابل'},
-  {account_id:cashAccount,debit:0,credit:amount,description:'صرف '+row.description}
- ]);
-}
-async function fetchAllOrgRows(table,columns='*'){
- let all=[],start=0;
- while(true){
-  const {data,error}=await db.from(table).select(columns).eq('organization_id',orgId).range(start,start+999);
-  if(error)throw error;const batch=data||[];all=all.concat(batch);if(batch.length<1000)break;start+=1000;
- }
- return all;
-}
- async function loadAccountingReports(){
- const [heads,lines]=await Promise.all([
-  fetchAllOrgRows('journal_entries','id,entry_number,status'),
-  fetchAllOrgRows('journal_entry_lines','journal_entry_id,account_id,debit,credit')
- ]);
- const posted=new Set(heads.filter(h=>!h.status||h.status==='posted').map(h=>h.id));
- const accountMap=new Map((cache.accounts||[]).map(a=>[a.id,a]));
- const totals=new Map();let debitAll=0,creditAll=0;
- for(const line of lines){
-  if(!posted.has(line.journal_entry_id))continue;
-  const d=Number(line.debit||0),c=Number(line.credit||0);debitAll+=d;creditAll+=c;
-  const t=totals.get(line.account_id)||{debit:0,credit:0};t.debit+=d;t.credit+=c;totals.set(line.account_id,t);
- }
- let revenue=0,expenses=0,assets=0,liabilities=0,equity=0;
- const rows=[];
- for(const account of (cache.accounts||[])){
-  const t=totals.get(account.id)||{debit:0,credit:0};
-  const kind=String(account.account_type||'');
-  if(kind==='إيرادات'||kind==='ايرادات')revenue+=t.credit-t.debit;
-  else if(kind==='مصروفات'||kind==='مصروف')expenses+=t.debit-t.credit;
-  else if(kind==='أصول'||kind==='اصول')assets+=t.debit-t.credit;
-  else if(kind==='خصوم')liabilities+=t.credit-t.debit;
-  else if(kind==='حقوق ملكية'||kind==='حقوق الملكية')equity+=t.credit-t.debit;
-  if(t.debit||t.credit)rows.push({account,debit:t.debit,credit:t.credit});
- }
- const profit=revenue-expenses;
- $('reportRevenue').textContent=money(revenue);$('reportExpenses').textContent=money(expenses);$('reportProfit').textContent=money(profit);$('reportAssets').textContent=money(assets);
- $('sumProfit').textContent=money(profit);
- rows.sort((a,b)=>String(a.account.code).localeCompare(String(b.account.code),'en',{numeric:true}));
- $('trialBalanceRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${cell(x.account.code)}</td><td>${cell(x.account.name)}</td><td>${money(x.debit)}</td><td>${money(x.credit)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد قيود مرحلة حتى الآن</td></tr>';
- $('trialDebitTotal').textContent=money(debitAll);$('trialCreditTotal').textContent=money(creditAll);
- const balanced=Math.abs(debitAll-creditAll)<0.005;
- $('trialBalanceStatus').textContent=balanced?'متوازن ✓':'غير متوازن';$('trialBalanceStatus').className=balanced?'balanced':'unbalanced';
- $('balanceAssets').textContent=money(assets);$('balanceLiabilities').textContent=money(liabilities);$('balanceEquity').textContent=money(equity);$('balanceProfit').textContent=money(profit);
- const balanceDiff=assets-(liabilities+equity+profit);
- $('balanceCheck').textContent=Math.abs(balanceDiff)<0.01?'المركز المالي متوازن حسابياً. تأكد من إدخال جميع الأرصدة الافتتاحية قبل الاعتماد.':'فرق المركز المالي: '+money(balanceDiff)+'. غالباً توجد أرصدة افتتاحية أو عمليات لم تُرحّل بعد.';
- const refs=new Set(heads.map(h=>h.entry_number));
- const missingSales=(cache.sales||[]).filter(r=>!refs.has(autoEntryNumber('sales',r.id))).length;
- const missingPurchases=(cache.purchases||[]).filter(r=>!refs.has(autoEntryNumber('purchases',r.id))).length;
- const missingExpenses=(cache.expenses||[]).filter(r=>!refs.has(autoEntryNumber('expenses',r.id))).length;
- const missingCash=(cache.cash||[]).filter(r=>!refs.has(autoEntryNumber('cash',r.id))).length;
- const unclassified=(cache.cash||[]).filter(r=>!r.counter_account_id&&!refs.has(autoEntryNumber('cash',r.id))).length;
- const missing=missingSales+missingPurchases+missingExpenses+missingCash;
- $('reportStatus').textContent=missing?`يوجد ${missing} عملية قديمة غير مرحلة. اضغط «ترحيل العمليات السابقة». ومن ضمنها ${unclassified} حركة صندوق تحتاج تحديد الحساب المقابل أولاً. تكلفة المبيعات القديمة تقديرية اعتماداً على سعر الشراء الحالي للصنف.`:'كل العمليات المعروفة المرتبطة بمراجع الترحيل موجودة في دفتر اليومية. تكلفة المبيعات القديمة قد تكون تقديرية؛ راجعها مع الأرصدة الافتتاحية قبل اعتماد التقارير.';
- return {revenue,expenses,profit,assets,liabilities,equity,debitAll,creditAll,missing,unclassified};
-}
-async function postHistoricalOperations(){
- const button=$('postOldOperations');button.disabled=true;button.textContent='جارٍ الترحيل...';
- let created=0,skipped=0,unclassified=0,failed=[];
- try{
-  for(const type of ['sales','purchases','expenses','cash','products','accounts'])await load(type);
-  for(const sale of (cache.sales||[])){
-   try{const items=await db.from('sale_items').select('product_id,quantity,unit_price,description').eq('sale_id',sale.id).eq('organization_id',orgId);if(items.error)throw items.error;const built=(items.data||[]).map(x=>({...x,_cost_price:Number((cache.products||[]).find(p=>p.id===x.product_id)?.purchase_price||0)}));const had=await findAutoJournal('sales',sale.id);if(had){skipped++;continue}await postInvoiceJournal('sales',sale.id,sale,built);created++;}catch(e){failed.push('مبيعات '+(sale.invoice_number||sale.id)+': '+e.message)}
-  }
-  for(const purchase of (cache.purchases||[])){
-   try{const had=await findAutoJournal('purchases',purchase.id);if(had){skipped++;continue}await postInvoiceJournal('purchases',purchase.id,purchase,[]);created++;}catch(e){failed.push('مشتريات '+(purchase.invoice_number||purchase.id)+': '+e.message)}
-  }
-  for(const expense of (cache.expenses||[])){
-   try{const had=await findAutoJournal('expenses',expense.id);if(had){skipped++;continue}await postExpenseJournal(expense);created++;}catch(e){failed.push('مصروف '+(expense.description||expense.id)+': '+e.message)}
-  }
-  for(const cash of (cache.cash||[])){
-   try{const had=await findAutoJournal('cash',cash.id);if(had){skipped++;continue}if(!cash.counter_account_id){unclassified++;continue}await postCashJournal(cash);created++;}catch(e){failed.push('حركة صندوق '+cash.id+': '+e.message)}
-  }
-  await loadJournalEntries();await refreshDashboard();
-  let message=`تم ترحيل ${created} عملية. تم تجاوز ${skipped} لأنها مرحلة مسبقاً. حركات الصندوق غير المصنفة: ${unclassified}.`;
-  if(failed.length)message+=' أخطاء: '+failed.slice(0,3).join(' | ');
-  toast(message);$('reportStatus').textContent=message;
- }catch(e){toast('تعذر إكمال الترحيل: '+e.message);$('reportStatus').textContent='تعذر الترحيل: '+e.message}
- finally{button.disabled=false;button.textContent='ترحيل العمليات السابقة'}
-}
-$('postOldOperations').onclick=postHistoricalOperations;
-
 async function refreshDashboard(){
- const names=['sales','purchases','expenses','customers','suppliers','products','cash'];
+ const names=['sales','purchases','expenses','customers','suppliers','products'];
  for(const t of names){try{await load(t)}catch(e){cache[t]=[];console.warn(t,e.message)}}
  const total=t=>(cache[t]||[]).reduce((s,r)=>s+Number(r.total??r.amount??0),0);
  const s=total('sales'),p=total('purchases'),x=total('expenses');
  $('sumSales').textContent=money(s);$('sumPurchases').textContent=money(p);
- $('sumExpenses').textContent=money(x);$('sumProfit').textContent=money(0);
+ $('sumExpenses').textContent=money(x);$('sumProfit').textContent=money(s-p-x);
  $('countCustomers').textContent=(cache.customers||[]).length;
  $('countSuppliers').textContent=(cache.suppliers||[]).length;
  $('countProducts').textContent=(cache.products||[]).length;
@@ -748,14 +606,13 @@ async function refreshDashboard(){
   ...(cache.expenses||[]).map(r=>({...r,_kind:'مصروف',_amount:r.amount}))
  ].sort((a,b)=>String(b.invoice_date||b.expense_date||b.transaction_date||b.entry_date||b.created_at||'').localeCompare(String(a.invoice_date||a.expense_date||a.transaction_date||a.entry_date||a.created_at||''))).slice(0,7);
  $('recentRows').innerHTML=recent.length?recent.map(r=>`<tr><td>${r._kind}</td><td>${cell(r.invoice_date||r.expense_date||r.transaction_date||r.entry_date)}</td><td>${cell(r.invoice_number||r.description||'—')}</td><td>${money(r._amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد عمليات محفوظة</td></tr>';
- try{await loadAccountingReports()}catch(e){$('reportStatus').textContent='تعذر تحميل التقارير المحاسبية: '+e.message;console.error(e)}
 }
 
 async function ensureDefaultAccounts(){
- if(!orgId) return;
+ if(!orgId)return;
  const check=await db.from('accounts').select('id').eq('organization_id',orgId).limit(1);
- if(check.error) throw check.error;
- if((check.data||[]).length) return;
+ if(check.error)throw check.error;
+ if((check.data||[]).length)return;
  const defaults=[
   ['1000','الأصول','أصول'],
   ['1100','النقدية وما في حكمها','أصول'],
@@ -780,11 +637,12 @@ async function ensureDefaultAccounts(){
  const inserted=await db.from('accounts').insert(defaults);
  if(inserted.error){
   const retry=await db.from('accounts').select('id').eq('organization_id',orgId).limit(1);
-  if(retry.error) throw inserted.error;
-  if(!(retry.data||[]).length) throw inserted.error;
+  if(retry.error)throw inserted.error;
+  if(!(retry.data||[]).length)throw inserted.error;
  }
 }
- async function refreshAll(){
+
+async function refreshAll(){
  try{
   await load('accounts');
   await ensureDefaultAccounts();
@@ -793,14 +651,13 @@ async function ensureDefaultAccounts(){
   toast('تعذر تجهيز دليل الحسابات: '+e.message);
   console.error('Default chart of accounts:',e);
  }
- for(const t of Object.keys(defs)) if(t!=='accounts') await safeLoad(t);
+ for(const t of Object.keys(defs))if(t!=='accounts')await safeLoad(t);
  await loadJournalEntries();
  await refreshDashboard();
 }
 $('refresh').onclick=refreshAll;
 
-/* JOURNAL ENTRY SYSTEM */
-
+/* القيود اليومية */
 function accountOptions(){
  const accounts=cache.accounts||[];
  return '<option value="">اختر الحساب</option>'+accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.code)} - ${esc(a.name)}</option>`).join('');
@@ -848,10 +705,7 @@ function updateJournalTotals(){
 }
 
 function openJournalModal(){
- if(!(cache.accounts||[]).length){
-  toast('أضف حسابات في دليل الحسابات أولاً');
-  return;
- }
+ if(!(cache.accounts||[]).length){toast('أضف حسابات في دليل الحسابات أولاً');return}
  $('journalForm').reset();
  $('jDate').value=today();
  $('jReference').value='JE-'+Date.now();
@@ -868,19 +722,10 @@ $('cancelJournal').onclick=()=>$('journalModal').classList.remove('open');
 $('journalForm').onsubmit=async e=>{
  e.preventDefault();
  const result=updateJournalTotals();
- if(!result.balanced||result.lines.length<2){
-  toast('القيد غير متوازن أو ينقصه سطران على الأقل');
-  return;
- }
- if(result.lines.some(l=>!l.account_id||((l.debit>0)===(l.credit>0)))){
-  toast('تأكد من اختيار حساب ومن إدخال مدين أو دائن لكل سطر');
-  return;
- }
+ if(!result.balanced||result.lines.length<2){toast('القيد غير متوازن أو ينقصه سطران على الأقل');return}
+ if(result.lines.some(l=>!l.account_id||((l.debit>0)===(l.credit>0)))){toast('تأكد من اختيار حساب ومن إدخال مدين أو دائن لكل سطر');return}
  const accountIds=new Set((cache.accounts||[]).map(a=>a.id));
- if(result.lines.some(l=>!accountIds.has(l.account_id))){
-  toast('يوجد حساب غير تابع للمؤسسة الحالية');
-  return;
- }
+ if(result.lines.some(l=>!accountIds.has(l.account_id))){toast('يوجد حساب غير تابع للمؤسسة الحالية');return}
 
  $('saveJournal').disabled=true;
  $('saveJournal').textContent='جارٍ الحفظ...';
@@ -895,11 +740,9 @@ $('journalForm').onsubmit=async e=>{
    total_credit:result.credit,
    status:'posted'
   };
-
   const h=await db.from('journal_entries').insert(header).select('id').single();
   if(h.error)throw h.error;
   headerId=h.data.id;
-
   const lineRows=result.lines.map(l=>({
    organization_id:orgId,
    journal_entry_id:headerId,
@@ -908,19 +751,16 @@ $('journalForm').onsubmit=async e=>{
    debit:l.debit,
    credit:l.credit
   }));
-
   const saved=await db.from('journal_entry_lines').insert(lineRows);
   if(saved.error){
    await db.from('journal_entries').delete().eq('id',headerId).eq('organization_id',orgId);
    throw saved.error;
   }
-
   $('journalModal').classList.remove('open');
   toast('تم حفظ القيد وترحيل سطوره بنجاح');
   await loadJournalEntries();
   await refreshDashboard();
  }catch(err){
-  $('modalNotice').textContent=''; 
   toast('تعذر حفظ القيد: '+err.message);
  }finally{
   $('saveJournal').textContent='حفظ وترحيل القيد';
@@ -929,9 +769,6 @@ $('journalForm').onsubmit=async e=>{
 };
 
 async function removeJournalEntry(id){
- const lookup=await db.from('journal_entries').select('entry_number').eq('id',id).eq('organization_id',orgId).single();
- if(lookup.error){toast('تعذر قراءة القيد: '+lookup.error.message);return}
- if(String(lookup.data?.entry_number||'').startsWith('AUTO-')){toast('هذا قيد تلقائي مرتبط بعملية بيع أو شراء أو مصروف أو صندوق. لا تحذفه منفرداً حتى لا ينفصل عن العملية الأصلية.');return}
  if(!confirm('سيتم حذف القيد وجميع سطوره. هل تريد المتابعة؟'))return;
  try{
   const lines=await db.from('journal_entry_lines').delete().eq('journal_entry_id',id).eq('organization_id',orgId);
