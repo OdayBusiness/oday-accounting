@@ -22,16 +22,18 @@
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:right;color:#91a0b4;font-size:10px;padding:10px 8px;border-bottom:1px solid var(--line)}td{font-size:11px;padding:11px 8px;border-bottom:1px solid #f0f3f7}.empty{padding:30px;text-align:center;color:var(--muted);font-size:12px}.muted{color:var(--muted)}
 .modal-back{position:fixed;inset:0;background:#0c1730a8;z-index:20;display:none;align-items:center;justify-content:center;padding:12px}.modal-back.open{display:flex}.modal{width:min(720px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 25px 70px #0003}.modal h3{margin:0 0 14px;font-size:17px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:5px}.field label{font-size:11px;color:#627089}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px;background:#fff;outline:none;min-width:0}.field textarea{min-height:65px}.field.full{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.notice{padding:10px 12px;border-radius:10px;background:#eef7ff;color:#42607c;font-size:11px;margin-bottom:12px}
 .toast{position:fixed;bottom:18px;left:18px;z-index:40;background:#142440;color:white;padding:12px 16px;border-radius:11px;font-size:12px;display:none;max-width:90vw}.toast.show{display:block}
-.auth{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#101a32,#1d3659)}.auth-card{background:#fff;width:min(420px,100%);border-radius:20px;padding:26px;box-shadow:0 20px 70px #0004}.auth-card h2{margin:0 0 5px}.auth-card p{font-size:12px;color:var(--muted);margin:0 0 18px}.auth-card .field{margin-bottom:12px}.auth-card button{margin-top:8px}.auth-switch{text-align:center;font-size:11px;margin-top:14px;color:#647087}.auth-switch a{color:#0b9f75;cursor:pointer}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#101a32,#1d3659)}.auth-card{background:#fff;width:min(420px,100%);border-radius:20px;padding:26px;box-shadow:0 20px 70px #0004}.auth-card h2{margin:0 0 5px}.auth-card p{font-size:12px;color:var(--muted);margin:0 0 18px}.auth-card .field{margin-bottom:12px}.auth-card button{margin-top:8px}.auth-switch{text-align:center;font-size:11px;margin-top:14px;color:#647087}.auth-switch a{color:#0b9f75;cursor:pointer}
 .journal-lines{width:100%;border-collapse:collapse;margin-top:8px}.journal-lines th,.journal-lines td{padding:7px 5px}.journal-lines input,.journal-lines select{width:100%;min-width:75px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:11px}.journal-lines .account-select{min-width:150px}.totals{display:flex;gap:12px;flex-wrap:wrap;margin-top:13px}.total-box{flex:1;min-width:130px;background:#f5f8fc;padding:12px;border-radius:11px;font-size:11px}.total-box b{display:block;font-size:17px;margin-top:4px}.balanced{color:#07845f}.unbalanced{color:#c34b59}.line-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.main{padding:20px}}
 @media(max-width:740px){.sidebar{width:250px;transform:translateX(100%);transition:.2s;box-shadow:-15px 0 40px #0002}.sidebar.open{transform:translateX(0)}.main{width:100%;margin:0;padding:15px 11px 25px}.mobile-menu{display:inline-block}.topbar{margin-bottom:18px}.welcome h2{font-size:17px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:17px}.profile .who{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{padding:14px}.journal-lines .account-select{min-width:130px}}
 </style>
 </head>
 <body>
+
 <div id="auth" class="auth">
  <div class="auth-card">
-  <h2>ODAY ACCOUNTING</h2><p>سجّل الدخول إلى نظامك المحاسبي</p>
+  <h2>ODAY ACCOUNTING</h2>
+  <p>سجّل الدخول إلى نظامك المحاسبي</p>
   <div class="field"><label>البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="username"></div>
   <div class="field"><label>كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password"></div>
   <div style="text-align:left;margin:0 0 10px"><button type="button" class="secondary" id="forgotPassword">نسيت كلمة المرور؟</button></div>
@@ -46,6 +48,7 @@
   <p id="authError" style="color:#c34b59;margin-top:12px"></p>
  </div>
 </div>
+
 <div id="app" class="app" style="display:none">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-mark">O</div><div><h1>ODAY ACCOUNTING</h1><small>SMART BUSINESS SYSTEM</small></div></div>
@@ -66,6 +69,7 @@
  </nav>
  <div class="side-bottom"><b>Oday Accounting</b>نظام محاسبي</div>
 </aside>
+
 <main class="main">
 <header class="topbar">
  <div style="display:flex;align-items:center;gap:10px">
@@ -77,82 +81,106 @@
   <div class="profile"><div class="avatar">O</div><div class="who"><b id="userLabel">مدير النظام</b><small>Administrator</small></div></div>
  </div>
 </header>
+
 <section class="page active" id="home">
  <div class="section-head"><div><h3>نظرة عامة</h3><p>تابع أداء متجرك من مكان واحد</p></div><span id="today" class="muted"></span></div>
  <div class="stats">
   <article class="stat"><div class="stat-top">إجمالي المبيعات</div><strong id="sumSales">₪ 0.00</strong><small>فواتير المبيعات</small></article>
   <article class="stat"><div class="stat-top">إجمالي المشتريات</div><strong id="sumPurchases">₪ 0.00</strong><small>فواتير المشتريات</small></article>
   <article class="stat"><div class="stat-top">المصروفات</div><strong id="sumExpenses">₪ 0.00</strong><small>المصروفات المسجلة</small></article>
-  <article class="stat"><div class="stat-top">صافي الربح التقريبي</div><strong id="sumProfit">₪ 0.00</strong><small>مؤشر أولي وليس قائمة دخل معتمدة</small></article>
+  <article class="stat"><div class="stat-top">صافي الربح المرحّل</div><strong id="sumProfit">₪ 0.00</strong><small>محسوب من القيود اليومية المرحلة</small></article>
  </div>
  <div class="grid-main">
   <div class="panel"><div class="panel-head"><h3>آخر العمليات</h3><span>السجلات الأخيرة</span></div><div class="table-wrap"><table><thead><tr><th>النوع</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
   <div class="panel"><div class="panel-head"><h3>ملخص النشاط</h3></div><p>العملاء: <b id="countCustomers">0</b></p><p>الموردون: <b id="countSuppliers">0</b></p><p>الأصناف: <b id="countProducts">0</b></p><p>إجمالي السجلات: <b id="recordCount">0</b></p></div>
  </div>
 </section>
+
 <section class="page" id="sales">
  <div class="section-head"><div><h3>المبيعات</h3><p>فواتير البيع المسجلة</p></div><button class="primary" data-add="sales">＋ فاتورة مبيعات</button></div>
  <div class="toolbar"><input class="search" placeholder="ابحث في المبيعات..." data-search="sales"></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>العميل</th><th>الإجمالي</th><th>المدفوع</th><th>طريقة الدفع</th><th>الإجراءات</th></tr></thead><tbody id="rows-sales"></tbody></table></div></div>
 </section>
+
 <section class="page" id="purchases">
  <div class="section-head"><div><h3>المشتريات</h3><p>فواتير الشراء المسجلة</p></div><button class="primary" data-add="purchases">＋ فاتورة مشتريات</button></div>
  <div class="toolbar"><input class="search" placeholder="ابحث في المشتريات..." data-search="purchases"></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>المورد</th><th>الإجمالي</th><th>المدفوع</th><th>طريقة الدفع</th><th>الإجراءات</th></tr></thead><tbody id="rows-purchases"></tbody></table></div></div>
 </section>
+
 <section class="page" id="customers">
  <div class="section-head"><div><h3>العملاء</h3><p>إدارة بيانات العملاء</p></div><button class="primary" data-add="customers">＋ إضافة عميل</button></div>
  <div class="toolbar"><input class="search" placeholder="ابحث عن عميل..." data-search="customers"></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>الرصيد الافتتاحي</th><th></th></tr></thead><tbody id="rows-customers"></tbody></table></div></div>
 </section>
+
 <section class="page" id="suppliers">
  <div class="section-head"><div><h3>الموردون</h3><p>إدارة بيانات الموردين</p></div><button class="primary" data-add="suppliers">＋ إضافة مورد</button></div>
  <div class="toolbar"><input class="search" placeholder="ابحث عن مورد..." data-search="suppliers"></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>الرصيد الافتتاحي</th><th></th></tr></thead><tbody id="rows-suppliers"></tbody></table></div></div>
 </section>
+
 <section class="page" id="products">
  <div class="section-head"><div><h3>المخزون</h3><p>الأصناف وأسعارها وكمياتها</p></div><button class="primary" data-add="products">＋ إضافة صنف</button></div>
  <div class="toolbar"><input class="search" placeholder="ابحث عن صنف..." data-search="products"></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الرمز</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>الإجراءات</th></tr></thead><tbody id="rows-products"></tbody></table></div></div>
 </section>
+
 <section class="page" id="expenses">
  <div class="section-head"><div><h3>المصروفات</h3><p>تسجيل ومتابعة مصاريف المحل</p></div><button class="primary" data-add="expenses">＋ إضافة مصروف</button></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>المبلغ</th><th>طريقة الدفع</th><th>الإجراءات</th></tr></thead><tbody id="rows-expenses"></tbody></table></div></div>
 </section>
+
 <section class="page" id="cash">
  <div class="section-head"><div><h3>الصندوق والفيزا</h3><p>حركات القبض والصرف</p></div><button class="primary" data-add="cash">＋ تسجيل حركة</button></div>
- <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>طريقة الدفع</th><th>الإجراءات</th></tr></thead><tbody id="rows-cash"></tbody></table></div></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>طريقة الدفع</th><th>الحساب المقابل</th><th>الإجراءات</th></tr></thead><tbody id="rows-cash"></tbody></table></div></div>
 </section>
+
 <section class="page" id="journal">
  <div class="section-head"><div><h3>القيود اليومية</h3><p>قيود محاسبية مزدوجة: مدين ودائن</p></div><button class="primary" id="addJournal">＋ إنشاء قيد يومي</button></div>
  <div class="notice">لا يُسمح بحفظ القيد إلا إذا كان مجموع المدين مساوياً لمجموع الدائن، ويجب اختيار حساب لكل سطر.</div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المرجع</th><th>إجمالي المدين</th><th>إجمالي الدائن</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="rows-journal"></tbody></table></div></div>
 </section>
+
 <section class="page" id="accounts">
  <div class="section-head"><div><h3>دليل الحسابات</h3><p>الحسابات المالية للمؤسسة</p></div><button class="primary" data-add="accounts">＋ إضافة حساب</button></div>
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>رمز الحساب</th><th>اسم الحساب</th><th>النوع</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="rows-accounts"></tbody></table></div></div>
 </section>
+
 <section class="page" id="reports">
- <div class="section-head"><div><h3>التقارير</h3><p>ملخص السجلات المتاحة</p></div><button class="secondary" id="refresh">تحديث البيانات</button></div>
- <div class="panel"><p class="muted">الربح المعروض في لوحة التحكم تقريبي. التقارير المحاسبية النهائية تتطلب استكمال ترحيل جميع أنواع العمليات إلى القيود والحسابات.</p></div>
+ <div class="section-head"><div><h3>التقارير المحاسبية</h3><p>قائمة الدخل وميزان المراجعة من القيود المرحلة</p></div><div class="line-actions"><button class="secondary" id="refreshReports">تحديث التقارير</button><button class="primary" id="postOldTransactions">ترحيل العمليات السابقة</button></div></div>
+ <div class="notice">ترحيل العمليات السابقة آمن من التكرار؛ كل فاتورة أو مصروف له رقم ترحيل ثابت. حركات الصندوق القديمة التي لم يُحدد لها حساب مقابل ستظهر ضمن العناصر التي تحتاج تصنيفاً.</div>
+ <div class="stats" style="margin-top:14px">
+  <article class="stat"><div class="stat-top">إجمالي الإيرادات المرحلة</div><strong id="reportRevenue">₪ 0.00</strong></article>
+  <article class="stat"><div class="stat-top">إجمالي المصروفات والتكلفة</div><strong id="reportExpenses">₪ 0.00</strong></article>
+  <article class="stat"><div class="stat-top">صافي الربح / (الخسارة)</div><strong id="reportNetProfit">₪ 0.00</strong></article>
+  <article class="stat"><div class="stat-top">حركات صندوق تحتاج تصنيفاً</div><strong id="reportCashPending">0</strong></article>
+ </div>
+ <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>قائمة الدخل</h3><span>حسب القيود المرحلة</span></div><div class="table-wrap"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="incomeRows"><tr><td colspan="2" class="empty">جارٍ تحميل التقرير</td></tr></tbody></table></div></div>
+  <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>الميزانية العمومية</h3><span>المركز المالي من القيود المرحلة</span></div><div class="table-wrap"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="balanceSheetRows"><tr><td colspan="2" class="empty">جارٍ تحميل التقرير</td></tr></tbody></table></div></div>
+ <div class="panel"><div class="panel-head"><h3>ميزان المراجعة</h3><span>أرصدة الحسابات</span></div><div class="table-wrap"><table><thead><tr><th>رمز الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody id="trialBalanceRows"><tr><td colspan="5" class="empty">جارٍ تحميل التقرير</td></tr></tbody><tfoot><tr><th colspan="2">الإجمالي</th><th id="tbDebit">₪ 0.00</th><th id="tbCredit">₪ 0.00</th><th id="tbDifference">₪ 0.00</th></tr></tfoot></table></div></div>
 </section>
 </main>
 </div>
+
 <div class="modal-back" id="modal">
  <div class="modal">
-  <h3 id="modalTitle">إضافة سجل</h3><div class="notice" id="modalNotice">سيتم حفظ البيانات في قاعدة البيانات.</div>
+  <h3 id="modalTitle">إضافة سجل</h3>
+  <div class="notice" id="modalNotice">سيتم حفظ البيانات في قاعدة البيانات.</div>
   <form id="recordForm"><div class="form-grid" id="formFields"></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">إلغاء</button><button class="primary" id="saveBtn">حفظ</button></div></form>
  </div>
 </div>
+
 <div class="modal-back" id="invoiceModal">
  <div class="modal" style="width:min(980px,100%)">
-  <h3 id="invoiceTitle">فاتورة</h3><div class="notice" id="invoiceNotice">أضف الأصناف والكميات والأسعار ثم احفظ الفاتورة.</div>
+  <h3 id="invoiceTitle">فاتورة</h3>
+  <div class="notice" id="invoiceNotice">أضف الأصناف والكميات والأسعار ثم احفظ الفاتورة.</div>
   <form id="invoiceForm">
    <div class="form-grid">
     <div class="field"><label>التاريخ</label><input type="date" id="invDate" required></div>
     <div class="field"><label>رقم الفاتورة</label><input id="invNumber" required></div>
     <div class="field" id="invPartyWrap"><label id="invPartyLabel">العميل / المورد</label><select id="invParty"></select></div>
-    <div class="field"><label>طريقة الدفع</label><select id="invPayment"><option value="cash">نقدي</option><option value="visa">فيزا</option><option value="credit">آجل</option><option value="bank">تحويل</option></select></div>
+    <div class="field"><label>طريقة الدفع</label><select id="invPayment"><option>نقدي</option><option>فيزا</option><option>آجل</option><option>تحويل</option></select></div>
    </div>
    <div class="line-actions" style="justify-content:space-between;margin-top:16px"><b>بنود الفاتورة</b><button type="button" class="secondary" id="addInvoiceLine">＋ إضافة صنف</button></div>
    <div class="table-wrap"><table class="journal-lines"><thead><tr><th>الصنف</th><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>الإجمالي</th><th></th></tr></thead><tbody id="invoiceLines"></tbody></table></div>
@@ -165,47 +193,71 @@
   </form>
  </div>
 </div>
+
 <div class="modal-back" id="journalModal">
  <div class="modal">
-  <h3>إنشاء قيد يومي جديد</h3><div class="notice">أدخل بيانات القيد، ثم أضف سطراً لكل حساب. يجب أن يتساوى إجمالي المدين والدائن قبل الحفظ.</div>
+  <h3>إنشاء قيد يومي جديد</h3>
+  <div class="notice">أدخل بيانات القيد، ثم أضف سطراً لكل حساب. يجب أن يتساوى إجمالي المدين والدائن قبل الحفظ.</div>
   <form id="journalForm">
    <div class="form-grid">
     <div class="field"><label>تاريخ القيد</label><input type="date" id="jDate" required></div>
     <div class="field"><label>رقم القيد (تلقائي)</label><input id="jReference" disabled></div>
     <div class="field full"><label>بيان القيد</label><input id="jDescription" required placeholder="اكتب وصف العملية المحاسبية"></div>
    </div>
-   <div class="line-actions" style="justify-content:space-between;margin-top:16px"><b style="font-size:13px">سطور القيد</b><button type="button" class="secondary" id="addJournalLine">＋ إضافة سطر</button></div>
-   <div class="table-wrap"><table class="journal-lines"><thead><tr><th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th><th></th></tr></thead><tbody id="journalLineRows"></tbody></table></div>
-   <div class="totals"><div class="total-box">إجمالي المدين<b id="jDebitTotal">₪ 0.00</b></div><div class="total-box">إجمالي الدائن<b id="jCreditTotal">₪ 0.00</b></div><div class="total-box">حالة القيد<b id="jBalanceStatus" class="unbalanced">غير متوازن</b></div></div>
-   <div class="modal-actions"><button type="button" class="secondary" id="cancelJournal">إلغاء</button><button type="submit" class="primary" id="saveJournal">حفظ وترحيل القيد</button></div>
+   <div class="line-actions" style="justify-content:space-between;margin-top:16px">
+    <b style="font-size:13px">سطور القيد</b>
+    <button type="button" class="secondary" id="addJournalLine">＋ إضافة سطر</button>
+   </div>
+   <div class="table-wrap">
+    <table class="journal-lines">
+     <thead><tr><th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th><th></th></tr></thead>
+     <tbody id="journalLineRows"></tbody>
+    </table>
+   </div>
+   <div class="totals">
+    <div class="total-box">إجمالي المدين<b id="jDebitTotal">₪ 0.00</b></div>
+    <div class="total-box">إجمالي الدائن<b id="jCreditTotal">₪ 0.00</b></div>
+    <div class="total-box">حالة القيد<b id="jBalanceStatus" class="unbalanced">غير متوازن</b></div>
+   </div>
+   <div class="modal-actions">
+    <button type="button" class="secondary" id="cancelJournal">إلغاء</button>
+    <button type="submit" class="primary" id="saveJournal">حفظ وترحيل القيد</button>
+   </div>
   </form>
  </div>
 </div>
+
 <div class="toast" id="toast"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
 let session=null,orgId=null,orgs=[],currentType=null,cache={},signup=false,editingId=null;
 const $=id=>document.getElementById(id);
 const money=n=>'₪ '+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
+
 const defs={
  customers:{table:'customers',title:'عميل',fields:[['name','اسم العميل','text',1],['phone','رقم الهاتف','tel'],['address','العنوان','text'],['opening_balance','الرصيد الافتتاحي','number']]},
  suppliers:{table:'suppliers',title:'مورد',fields:[['name','اسم المورد','text',1],['phone','رقم الهاتف','tel'],['address','العنوان','text'],['opening_balance','الرصيد الافتتاحي','number']]},
  products:{table:'products',title:'صنف',fields:[['name','اسم الصنف','text',1],['barcode','الباركود','text'],['sku','رمز الصنف','text'],['unit','الوحدة','text',1],['purchase_price','سعر الشراء','number',1],['sale_price','سعر البيع','number',1],['quantity','الكمية','number',1],['minimum_quantity','حد التنبيه','number'],['is_active','الصنف نشط','select',1,['true','false']] ]},
- expenses:{table:'expenses',title:'مصروف',fields:[['expense_date','التاريخ','date',1],['description','البيان','text',1],['category','التصنيف','text'],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,[{value:'cash',label:'نقدي'},{value:'visa',label:'فيزا'},{value:'bank',label:'تحويل'}]]]},
- cash:{table:'cash_transactions',title:'حركة صندوق',fields:[['transaction_date','التاريخ','date',1],['transaction_type','نوع الحركة','select',1,[{value:'receipt',label:'قبض'},{value:'payment',label:'صرف'}]],['description','البيان','text',1],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,[{value:'cash',label:'نقدي'},{value:'visa',label:'فيزا'},{value:'bank',label:'تحويل'}]]]},
- accounts:{table:'accounts',title:'حساب',fields:[['code','رمز الحساب','text',1],['name','اسم الحساب','text',1],['account_type','نوع الحساب','select',1,[{value:'asset',label:'أصول'},{value:'liability',label:'خصوم'},{value:'equity',label:'حقوق ملكية'},{value:'revenue',label:'إيرادات'},{value:'expense',label:'مصروفات'}]],['is_active','الحساب نشط','select',1,['true','false']] ]},
- sales:{table:'sales',title:'فاتورة مبيعات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['customer_id','العميل','customer',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,[{value:'cash',label:'نقدي'},{value:'visa',label:'فيزا'},{value:'credit',label:'آجل'},{value:'bank',label:'تحويل'}]]]},
- purchases:{table:'purchases',title:'فاتورة مشتريات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['supplier_id','المورد','supplier',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,[{value:'cash',label:'نقدي'},{value:'visa',label:'فيزا'},{value:'credit',label:'آجل'},{value:'bank',label:'تحويل'}]]]}
+ expenses:{table:'expenses',title:'مصروف',fields:[['expense_date','التاريخ','date',1],['description','البيان','text',1],['category','التصنيف','text'],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','تحويل']]]},
+ cash:{table:'cash_transactions',title:'حركة صندوق',fields:[['transaction_date','التاريخ','date',1],['transaction_type','نوع الحركة','select',1,['قبض','صرف']],['description','البيان','text',1],['amount','المبلغ','number',1],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','تحويل']],['counter_account_id','الحساب المقابل','account',1]]},
+ accounts:{table:'accounts',title:'حساب',fields:[['code','رمز الحساب','text',1],['name','اسم الحساب','text',1],['account_type','نوع الحساب','select',1,['أصول','خصوم','حقوق ملكية','إيرادات','مصروفات']],['is_active','الحساب نشط','select',1,['true','false']] ]},
+ sales:{table:'sales',title:'فاتورة مبيعات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['customer_id','العميل','customer',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','آجل','تحويل']]]},
+ purchases:{table:'purchases',title:'فاتورة مشتريات',fields:[['invoice_date','التاريخ','date',1],['invoice_number','رقم الفاتورة','text',1],['supplier_id','المورد','supplier',0],['total','الإجمالي','number',1],['paid','المدفوع','number'],['payment_method','طريقة الدفع','select',1,['نقدي','فيزا','آجل','تحويل']]]}
 };
+
 const titles={home:'الرئيسية',sales:'المبيعات',purchases:'المشتريات',customers:'العملاء',suppliers:'الموردون',products:'المخزون',expenses:'المصروفات',cash:'الصندوق والفيزا',journal:'القيود اليومية',accounts:'دليل الحسابات',reports:'التقارير'};
+
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function authMode(v){signup=v;$('orgNameField').style.display=v?'block':'none';$('authSubmit').textContent=v?'إنشاء الحساب':'تسجيل الدخول';$('authToggle').textContent=v?'العودة لتسجيل الدخول':'إنشاء حساب جديد';$('authError').textContent=''}
 $('authToggle').onclick=()=>authMode(!signup);
+
 $('forgotPassword').onclick=async()=>{
  const email=$('authEmail').value.trim();
  if(!email){$('authError').textContent='اكتب بريدك الإلكتروني أولاً';return}
@@ -216,23 +268,30 @@ $('forgotPassword').onclick=async()=>{
   $('authError').textContent='إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.';
  }catch(e){$('authError').style.color='#c34b59';$('authError').textContent=e.message}
 };
+
 $('saveNewPassword').onclick=async()=>{
  const a=$('newPassword').value,b=$('confirmPassword').value;
  if(a.length<6){$('authError').textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل';return}
  if(a!==b){$('authError').textContent='كلمتا المرور غير متطابقتين';return}
  const {error}=await db.auth.updateUser({password:a});
  if(error){$('authError').textContent=error.message;return}
- $('recoveryFields').style.display='none';$('authPassword').value='';
- $('authError').style.color='#07845f';$('authError').textContent='تم تغيير كلمة المرور. سجّل الدخول الآن.';
+ $('recoveryFields').style.display='none';
+ $('authPassword').value='';
+ $('authError').style.color='#07845f';
+ $('authError').textContent='تم تغيير كلمة المرور. سجّل الدخول الآن.';
 };
+
 db.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY'){
   $('auth').style.display='flex';$('app').style.display='none';
-  $('recoveryFields').style.display='block';$('authSubmit').style.display='none';
-  $('authToggle').style.display='none';$('forgotPassword').style.display='none';
+  $('recoveryFields').style.display='block';
+  $('authSubmit').style.display='none';
+  $('authToggle').style.display='none';
+  $('forgotPassword').style.display='none';
   $('authError').textContent='أدخل كلمة المرور الجديدة مرتين.';
  }
 });
+
 $('authSubmit').onclick=async()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||!password){$('authError').textContent='أدخل البريد وكلمة المرور';return}
@@ -257,7 +316,7 @@ $('authSubmit').onclick=async()=>{
  }catch(e){$('authError').textContent=e.message||'تعذر تسجيل الدخول'}
  finally{$('authSubmit').disabled=false}
 };
-async function ensureOrg(defaultName){
+ async function ensureOrg(defaultName){
  const uid=session.user.id;
  let {data,error}=await db.from('organization_members').select('organization_id,role,organizations(id,name)').eq('user_id',uid);
  if(error)throw error;
@@ -265,22 +324,30 @@ async function ensureOrg(defaultName){
  if(!orgs.length){
   let a=await db.from('organizations').insert({name:defaultName,created_by:uid}).select('id,name').single();
   if(a.error)throw a.error;
+  let m=await db.from('organization_members').insert({organization_id:a.data.id,user_id:uid,role:'owner'});
+  if(m.error)throw m.error;
   orgs=[a.data];
  }
  orgId=orgs[0].id;
  $('orgSelect').innerHTML=orgs.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
  $('orgSelect').value=orgId;
 }
+
 async function showApp(){
  $('auth').style.display='none';$('app').style.display='flex';
  $('userLabel').textContent=session.user.email||'مدير النظام';
  $('today').textContent=new Date().toLocaleDateString('ar-PS',{year:'numeric',month:'long',day:'numeric'});
  await refreshAll();
 }
-$('auth').style.display='flex';$('app').style.display='none';
+
+// لا نستعيد جلسة قديمة تلقائياً: كل فتح جديد للبرنامج يبدأ بشاشة تسجيل الدخول.
+$('auth').style.display='flex';
+$('app').style.display='none';
+
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 $('orgSelect').onchange=async e=>{orgId=e.target.value;await refreshAll()};
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');
+
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
  b.classList.add('active');
@@ -288,7 +355,9 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
  $('pageTitle').textContent=titles[b.dataset.page];
  $('pageSub').textContent='إدارة ومتابعة '+titles[b.dataset.page];
  $('sidebar').classList.remove('open');
+ if(b.dataset.page==='reports')loadReports();
 });
+
 async function load(type){
  const d=defs[type];
  const {data,error}=await db.from(d.table).select('*').eq('organization_id',orgId).order('created_at',{ascending:false});
@@ -296,10 +365,9 @@ async function load(type){
  cache[type]=data||[];
  return cache[type];
 }
+
 function cell(v){return esc(v??'—')}
-function paymentLabel(v){return ({cash:'نقدي',visa:'فيزا',credit:'آجل',bank:'تحويل'})[v]||v||'—'}
-function transactionLabel(v){return ({receipt:'قبض',payment:'صرف'})[v]||v||'—'}
-function accountTypeLabel(v){return ({asset:'أصول',liability:'خصوم',equity:'حقوق ملكية',revenue:'إيرادات',expense:'مصروفات'})[v]||v||'—'}
+
 function renderRows(type){
  const rows=cache[type]||[],el=$('rows-'+type);
  if(!el)return;
@@ -308,19 +376,21 @@ function renderRows(type){
  customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
  suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
- expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(paymentLabel(r.payment_method))}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
- cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(transactionLabel(r.transaction_type))}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(paymentLabel(r.payment_method))}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
- sales:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.customers||[]).find(x=>x.id===r.customer_id)?.name||'نقدي / بدون عميل')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(paymentLabel(r.payment_method))}</td><td><button class="secondary" onclick="editRow('sales','${r.id}')">تعديل</button> <button class="danger" onclick="removeInvoiceRow('sales','${r.id}')">حذف</button></td>`,
- purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.suppliers||[]).find(x=>x.id===r.supplier_id)?.name||r.supplier_id)}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(paymentLabel(r.payment_method))}</td><td><button class="secondary" onclick="editRow('purchases','${r.id}')">تعديل</button> <button class="danger" onclick="removeInvoiceRow('purchases','${r.id}')">حذف</button></td>`,
- accounts:r=>`<td>${cell(r.code)}</td><td>${cell(r.name)}</td><td>${cell(accountTypeLabel(r.account_type))}</td><td>${r.is_active?'نشط':'غير نشط'} </td><td><button class="secondary" onclick="editRow('accounts','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('accounts','${r.id}')">حذف</button></td>`
+ expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
+ cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(r.transaction_type)}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td>${cell((cache.accounts||[]).find(a=>a.id===r.counter_account_id)?.name||'—')}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
+ sales:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.customers||[]).find(x=>x.id===r.customer_id)?.name||'نقدي / بدون عميل')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('sales','${r.id}')">تعديل</button> <button class="danger" onclick="removeInvoiceRow('sales','${r.id}')">حذف</button></td>`,
+ purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.suppliers||[]).find(x=>x.id===r.supplier_id)?.name||r.supplier_id)}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('purchases','${r.id}')">تعديل</button> <button class="danger" onclick="removeInvoiceRow('purchases','${r.id}')">حذف</button></td>`,
+ accounts:r=>`<td>${cell(r.code)}</td><td>${cell(r.name)}</td><td>${cell(r.account_type)}</td><td>${r.is_active?'نشط':'غير نشط'} </td><td><button class="secondary" onclick="editRow('accounts','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('accounts','${r.id}')">حذف</button></td>`
  };
  el.innerHTML=rows.map(r=>`<tr>${maps[type](r)}</tr>`).join('');
 }
+
 async function removeRow(type,id){
  if(!confirm('متأكد من حذف السجل؟'))return;
  const {error}=await db.from(defs[type].table).delete().eq('id',id).eq('organization_id',orgId);
  if(error){toast('فشل الحذف: '+error.message);return}
- toast('تم الحذف');await refreshType(type);await refreshDashboard();
+ toast('تم الحذف');
+ await refreshType(type);await refreshDashboard();
 }
 window.removeRow=removeRow;
 async function removeInvoiceRow(type,id){
@@ -349,12 +419,23 @@ async function removeInvoiceRow(type,id){
 window.removeInvoiceRow=removeInvoiceRow;
 async function editRow(type,id){const record=(cache[type]||[]).find(x=>x.id===id);if(!record)return;if(type==='sales'||type==='purchases'){toast('تعديل الفاتورة وبنودها يحتاج فتح محرر الفاتورة؛ لن نغيّر رأس الفاتورة وحده حتى لا يختل المخزون.');return}await openModal(type,record)}
 window.editRow=editRow;
+
 async function openModal(type,record=null){
- if((type==='sales'||type==='purchases')&&!record){await load(type==='sales'?'customers':'suppliers');await load('products');return openInvoiceModal(type)}
+ if((type==='sales'||type==='purchases')&&!record){return openInvoiceModal(type)}
  currentType=type;editingId=record?.id||null;
  const d=defs[type];
- if(type==='purchases'){try{await load('suppliers')}catch(e){toast('تعذر تحميل الموردين: '+e.message);return}}
- if(type==='sales'){try{await load('customers')}catch(e){toast('تعذر تحميل العملاء: '+e.message);return}}
+ if(type==='purchases'){
+  try{await load('suppliers')}
+  catch(e){toast('تعذر تحميل الموردين: '+e.message);return}
+ }
+ if(type==='sales'){
+  try{await load('customers')}
+  catch(e){toast('تعذر تحميل العملاء: '+e.message);return}
+ }
+ if(type==='cash'){
+  try{await load('accounts')}
+  catch(e){toast('تعذر تحميل دليل الحسابات: '+e.message);return}
+ }
  $('modalTitle').textContent=(record?'تعديل ':'إضافة ')+d.title;
  $('modalNotice').textContent='سيتم حفظ السجل في قاعدة البيانات للمحل الحالي.';
  $('formFields').innerHTML=d.fields.map(([key,label,kind,required,opts])=>{
@@ -364,40 +445,42 @@ async function openModal(type,record=null){
    const records=cache[source]||[];
    const label=kind==='supplier'?'المورد':'العميل';
    input=`<select name="${key}"><option value="">اختر ${label} (اختياري)</option>${records.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>`;
-   if(!records.length)input=`<select name="${key}"><option value="">لا يوجد ${kind==='supplier'?'موردون':'عملاء'} مسجلون</option></select>`;
+   if(!records.length) input=`<select name="${key}"><option value="">لا يوجد ${kind==='supplier'?'موردون':'عملاء'} مسجلون</option></select>`;
   }else if(kind==='select'){
-   input=`<select name="${key}" ${required?'required':''}>${opts.map(o=>{const value=(o&&typeof o==='object')?o.value:o;const label=(o&&typeof o==='object')?o.label:o;return `<option value="${esc(value)}">${esc(label)}</option>`}).join('')}</select>`;
+   input=`<select name="${key}" ${required?'required':''}>${opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+  }else if(kind==='account'){
+   input=`<select name="${key}" ${required?'required':''}>${accountOptions()}</select>`;
   }else{
    input=`<input name="${key}" type="${kind}" ${required?'required':''} ${kind==='number'?'step="0.01"':''} ${['entry_date','invoice_date','expense_date','transaction_date'].includes(key)?'value="'+today()+'"':''}>`;
   }
   return `<div class="field"><label>${label}</label>${input}</div>`;
  }).join('');
- if(record){for(const [key] of d.fields){const el=$('formFields').querySelector(`[name="${key}"]`);if(el&&record[key]!==undefined)el.value=String(record[key]??'');}}
+ if(record){for(const [key] of d.fields){const el=$('formFields').querySelector(`[name="${key}"]`);if(el && record[key]!==undefined)el.value=String(record[key]??'');}}
  $('modal').classList.add('open');
-}
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));
-$('cancelModal').onclick=()=>$('modal').classList.remove('open');
-$('recordForm').onsubmit=async e=>{
- e.preventDefault();
- const d=defs[currentType],fd=new FormData(e.target),row={organization_id:orgId};
- for(const [k,v] of fd.entries()){
-  if(k==='supplier_id'||k==='customer_id'){row[k]=v||null;continue}
-  row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)?(v===''?0:Number(v)):(k==='is_active'?v==='true':v);
- }
- if(['sales','purchases'].includes(currentType)){
-  row.subtotal=Number(row.total||0);row.discount=0;row.status='posted';
-  if(Number(row.paid||0)>Number(row.total||0)){$('modalNotice').textContent='المبلغ المدفوع لا يجوز أن يتجاوز إجمالي الفاتورة.';return}
-  if(Number(row.total||0)<=0||Number(row.paid||0)<0){$('modalNotice').textContent='تأكد من أن إجمالي الفاتورة موجب والمدفوع غير سالب.';return}
- }
- $('saveBtn').disabled=true;
+}$('saveBtn').disabled=true;
  try{
-  let query=editingId?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId):db.from(d.table).insert(row);
-  const {error}=await query;if(error)throw error;
+  let savedRecord;
+  if(editingId){
+   const result=await db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId).select('id').single();
+   if(result.error)throw result.error;savedRecord=result.data;
+  }else{
+   const result=await db.from(d.table).insert(row).select('id').single();
+   if(result.error)throw result.error;savedRecord=result.data;
+  }
+  if(currentType==='expenses'){
+   try{await postExpenseJournal(savedRecord.id,row)}catch(postErr){toast('تم حفظ المصروف، لكن تعذر ترحيله محاسبياً: '+postErr.message)}
+  }
+  if(currentType==='cash'){
+   try{await postCashJournal(savedRecord.id,row)}catch(postErr){toast('تم حفظ حركة الصندوق، لكن تعذر ترحيلها محاسبياً: '+postErr.message)}
+  }
   $('modal').classList.remove('open');e.target.reset();editingId=null;
-  toast('تم الحفظ بنجاح');await refreshType(currentType);await refreshDashboard();
+  toast('تم الحفظ بنجاح');
+  await refreshType(currentType);await refreshDashboard();
  }catch(err){$('modalNotice').textContent='تعذر الحفظ: '+err.message;toast('لم يتم الحفظ: '+err.message)}
  finally{$('saveBtn').disabled=false}
 };
+
+
 let invoiceKind=null,invoiceLines=[];
 function openInvoiceModal(type){
  invoiceKind=type;invoiceLines=[];
@@ -405,7 +488,8 @@ function openInvoiceModal(type){
  $('invoiceTitle').textContent=isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
  $('invPartyLabel').textContent=isSale?'العميل':'المورد';
  $('invParty').innerHTML='<option value="">'+(isSale?'عميل نقدي / بدون عميل':'اختر المورد')+'</option>'+(cache[isSale?'customers':'suppliers']||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
- $('invDate').value=today();$('invNumber').value=(isSale?'S-':'P-')+Date.now();$('invPayment').value='cash';$('invDiscount').value='0';$('invPaid').value='0';$('invoiceLines').innerHTML='';
+ $('invDate').value=today();$('invNumber').value=(isSale?'S-':'P-')+Date.now();$('invPayment').value='نقدي';$('invDiscount').value='0';$('invPaid').value='0';$('invoiceLines').innerHTML='';
+ if(!(cache.products||[]).length){toast('أضف الأصناف إلى المخزون أولاً');return}
  addInvoiceLine();$('invoiceModal').classList.add('open');updateInvoiceTotals();
 }
 function addInvoiceLine(){
@@ -439,16 +523,17 @@ $('invoiceForm').onsubmit=async e=>{
  const isSale=invoiceKind==='sales',table=isSale?'sales':'purchases',itemsTable=isSale?'sale_items':'purchase_items',partyKey=isSale?'customer_id':'supplier_id';
  $('saveInvoice').disabled=true;$('saveInvoice').textContent='جارٍ الحفظ...';let headerId=null,movementIds=[],applied=[];
  try{
+  // Validate stock before creating a sales invoice.
   const grouped={};
   for(const line of v.lines){if(!line.product_id)continue;grouped[line.product_id]=(grouped[line.product_id]||0)+line.quantity;}
   const products=cache.products||[];
   if(isSale){for(const [pid,qty] of Object.entries(grouped)){const product=products.find(p=>p.id===pid);if(!product)throw new Error('أحد الأصناف لم يعد موجوداً في المخزون');if(Number(product.quantity||0)<qty)throw new Error('الكمية المتوفرة من '+product.name+' غير كافية. المتوفر: '+Number(product.quantity||0));}}
-  const header={organization_id:orgId,invoice_date:$('invDate').value,invoice_number:$('invNumber').value.trim(),[partyKey]:$('invParty').value||null,subtotal:v.subtotal,discount:v.discount,total:v.total,paid:v.paid,payment_method:$('invPayment').value,status:'posted'};
+  const header={organization_id:orgId,invoice_date:$('invDate').value,invoice_number:$('invNumber').value.trim(),[partyKey]:$('invParty').value||null,subtotal:v.subtotal,discount:v.discount,total:v.total,paid:v.paid,payment_method:$('invPayment').value,status:v.paid>=v.total?'paid':(v.paid>0?'partial':'unpaid')};
   const h=await db.from(table).insert(header).select('id').single();if(h.error)throw h.error;headerId=h.data.id;
   const items=v.lines.map(l=>({organization_id:orgId,[isSale?'sale_id':'purchase_id']:headerId,product_id:l.product_id,description:l.description,quantity:l.quantity,unit_price:l.unit_price,discount:l.discount,line_total:l.line_total}));
   const saved=await db.from(itemsTable).insert(items);if(saved.error)throw saved.error;
-  // مبيعات: مشغل قاعدة البيانات oday_sale_stock_trigger يرحّل المخزون عند إدخال sale_items؛ لا نكرر الخصم هنا.
-  // مشتريات: ترحيل حركة المخزون وتحديث كمية الصنف من الواجهة.
+  // Sales stock is posted by the existing Supabase AFTER INSERT trigger on sale_items.
+  // Do not insert a second stock movement or update products here, or inventory is deducted twice.
   if(!isSale){
    const movements=v.lines.filter(l=>l.product_id).map(l=>({organization_id:orgId,product_id:l.product_id,movement_date:$('invDate').value,movement_type:'purchase',quantity_in:l.quantity,quantity_out:0,unit_cost:l.unit_price,notes:'فاتورة مشتريات '+$('invNumber').value.trim()}));
    if(movements.length){const mr=await db.from('stock_movements').insert(movements).select('id');if(mr.error)throw mr.error;movementIds=(mr.data||[]).map(x=>x.id);}
@@ -458,9 +543,11 @@ $('invoiceForm').onsubmit=async e=>{
     if(upd.error)throw upd.error;applied.push({id:pid,old:Number(product.quantity||0)});product.quantity=next;
    }
   }
-  $('invoiceModal').classList.remove('open');toast('تم حفظ الفاتورة وبنودها وترحيل المخزون');
-  try{await refreshType(invoiceKind);await load('products');await refreshType('products');await refreshDashboard()}catch(refreshError){console.warn('تم الحفظ لكن تعذر تحديث العرض:',refreshError)}
+  try{await postInvoiceJournal({id:headerId,isSale,header,lines:v.lines,products})}
+  catch(postErr){toast('تم حفظ الفاتورة وحركة المخزون، لكن تعذر ترحيل القيد: '+postErr.message)}
+  $('invoiceModal').classList.remove('open');toast(isSale?'تم حفظ فاتورة المبيعات وترحيل المخزون والقيد المحاسبي':'تم حفظ فاتورة المشتريات والمخزون والقيد المحاسبي');await refreshType(invoiceKind);await load('products');await refreshType('products');await refreshDashboard();
  }catch(err){
+  // Best-effort compensation keeps failed invoice attempts from leaving stock changes behind.
   for(const p of applied.reverse()){await db.from('products').update({quantity:p.old}).eq('id',p.id).eq('organization_id',orgId);const cached=(cache.products||[]).find(x=>x.id===p.id);if(cached)cached.quantity=p.old;}
   if(movementIds.length)await db.from('stock_movements').delete().in('id',movementIds).eq('organization_id',orgId);
   if(headerId){await db.from(itemsTable).delete().eq(isSale?'sale_id':'purchase_id',headerId).eq('organization_id',orgId);await db.from(table).delete().eq('id',headerId).eq('organization_id',orgId);}
@@ -468,18 +555,19 @@ $('invoiceForm').onsubmit=async e=>{
  }
  finally{$('saveInvoice').disabled=false;$('saveInvoice').textContent='حفظ الفاتورة وبنودها';}
 };
+
 async function refreshType(type){await load(type);renderRows(type)}
 async function safeLoad(type){
  try{await refreshType(type)}
  catch(e){toast('مشكلة في '+type+': '+e.message);const el=$('rows-'+type);if(el)el.innerHTML=`<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`}
 }
-async function refreshDashboard(){
+ async function refreshDashboard(){
  const names=['sales','purchases','expenses','customers','suppliers','products'];
  for(const t of names){try{await load(t)}catch(e){cache[t]=[];console.warn(t,e.message)}}
  const total=t=>(cache[t]||[]).reduce((s,r)=>s+Number(r.total??r.amount??0),0);
  const s=total('sales'),p=total('purchases'),x=total('expenses');
  $('sumSales').textContent=money(s);$('sumPurchases').textContent=money(p);
- $('sumExpenses').textContent=money(x);$('sumProfit').textContent=money(s-p-x);
+ $('sumExpenses').textContent=money(x);try{$('sumProfit').textContent=money(await getNetProfitFromLedger())}catch(e){$('sumProfit').textContent='—';console.warn('Ledger profit:',e.message)}
  $('countCustomers').textContent=(cache.customers||[]).length;
  $('countSuppliers').textContent=(cache.suppliers||[]).length;
  $('countProducts').textContent=(cache.products||[]).length;
@@ -491,41 +579,227 @@ async function refreshDashboard(){
  ].sort((a,b)=>String(b.invoice_date||b.expense_date||b.transaction_date||b.entry_date||b.created_at||'').localeCompare(String(a.invoice_date||a.expense_date||a.transaction_date||a.entry_date||a.created_at||''))).slice(0,7);
  $('recentRows').innerHTML=recent.length?recent.map(r=>`<tr><td>${r._kind}</td><td>${cell(r.invoice_date||r.expense_date||r.transaction_date||r.entry_date)}</td><td>${cell(r.invoice_number||r.description||'—')}</td><td>${money(r._amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد عمليات محفوظة</td></tr>';
 }
+
+function roundMoney(n){return Math.round((Number(n||0)+Number.EPSILON)*100)/100}
+function accountByCode(code){return (cache.accounts||[]).find(a=>String(a.code)===String(code))}
+function requiredAccount(code){const a=accountByCode(code);if(!a)throw new Error('الحساب '+code+' غير موجود في دليل الحسابات');return a.id}
+function paymentAccountCode(method){const m=String(method||'').trim().toLowerCase();if(m==='فيزا'||m==='visa')return '1130';if(m==='تحويل'||m==='bank'||m==='تحويل بنكي')return '1120';return '1110'}
+function journalLine(accountCode,debit,credit,description){return {account_id:requiredAccount(accountCode),debit:roundMoney(debit),credit:roundMoney(credit),description:description||null}}
+async function postAutoJournal(entryNumber,entryDate,description,lines){
+ const clean=(lines||[]).filter(l=>Number(l.debit||0)>0||Number(l.credit||0)>0).map(l=>({...l,debit:roundMoney(l.debit),credit:roundMoney(l.credit)}));
+ const debit=roundMoney(clean.reduce((n,l)=>n+l.debit,0)),credit=roundMoney(clean.reduce((n,l)=>n+l.credit,0));
+ if(!clean.length)return null;
+ if(Math.abs(debit-credit)>0.005)throw new Error('القيد غير متوازن: المدين '+debit+' والدائن '+credit);
+ const found=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',entryNumber).maybeSingle();
+ if(found.error)throw found.error;
+ let id=found.data?.id||null;
+ const header={organization_id:orgId,entry_number:entryNumber,entry_date:entryDate||today(),description,total_debit:debit,total_credit:credit,status:'posted'};
+ if(id){
+  const del=await db.from('journal_entry_lines').delete().eq('organization_id',orgId).eq('journal_entry_id',id);if(del.error)throw del.error;
+  const upd=await db.from('journal_entries').update(header).eq('organization_id',orgId).eq('id',id);if(upd.error)throw upd.error;
+ }else{
+  const ins=await db.from('journal_entries').insert(header).select('id').single();if(ins.error)throw ins.error;id=ins.data.id;
+ }
+ const rows=clean.map(l=>({organization_id:orgId,journal_entry_id:id,account_id:l.account_id,description:l.description||description,debit:l.debit,credit:l.credit}));
+ const saved=await db.from('journal_entry_lines').insert(rows);
+ if(saved.error){
+  if(!found.data)await db.from('journal_entries').delete().eq('organization_id',orgId).eq('id',id);
+  throw saved.error;
+ }
+ return id;
+}
+async function postInvoiceJournal({id,isSale,header,lines,products}){
+ const paid=roundMoney(Math.max(0,Math.min(Number(header.paid||0),Number(header.total||0)))),remaining=roundMoney(Math.max(0,Number(header.total||0)-paid));
+ const rows=[];
+ if(isSale){
+  if(paid>0)rows.push(journalLine(paymentAccountCode(header.payment_method),paid,0,'تحصيل فاتورة مبيعات'));
+  if(remaining>0)rows.push(journalLine('1200',remaining,0,'ذمم العملاء - فاتورة مبيعات'));
+  rows.push(journalLine('4100',0,Number(header.total||0),'إيراد مبيعات'));
+  let cogs=0;
+  for(const l of lines){if(!l.product_id)continue;const p=products.find(x=>x.id===l.product_id);if(!p)continue;cogs+=Number(l.quantity||0)*Number(p.purchase_price||0)}
+  cogs=roundMoney(cogs);
+  if(cogs>0){rows.push(journalLine('5100',cogs,0,'تكلفة بضاعة مباعة'));rows.push(journalLine('1300',0,cogs,'تخفيض مخزون بضاعة'))}
+  await postAutoJournal('AUTO-SALE-'+id,header.invoice_date,'ترحيل فاتورة مبيعات '+(header.invoice_number||id),rows);
+ }else{
+  const total=roundMoney(header.total||0);
+  rows.push(journalLine('1300',total,0,'إضافة بضاعة للمخزون'));
+  if(paid>0)rows.push(journalLine(paymentAccountCode(header.payment_method),0,paid,'المدفوع من فاتورة مشتريات'));
+  if(remaining>0)rows.push(journalLine('2100',0,remaining,'ذمم الموردين - فاتورة مشتريات'));
+  await postAutoJournal('AUTO-PURCHASE-'+id,header.invoice_date,'ترحيل فاتورة مشتريات '+(header.invoice_number||id),rows);
+ }
+}
+async function postExpenseJournal(id,row){
+ const amount=roundMoney(row.amount||0);if(amount<=0)return;
+ await postAutoJournal('AUTO-EXPENSE-'+id,row.expense_date||today(),'مصروف: '+(row.description||''),[
+  journalLine('5200',amount,0,row.category||'مصروف تشغيلي'),
+  journalLine(paymentAccountCode(row.payment_method),0,amount,'دفع مصروف')
+ ]);
+}
+async function postCashJournal(id,row){
+ const amount=roundMoney(row.amount||0);if(amount<=0)return;
+ if(!row.counter_account_id)throw new Error('اختر الحساب المقابل للحركة حتى يتم ترحيلها بشكل صحيح');
+ const cashCode=paymentAccountCode(row.payment_method);
+ const lineA={account_id:row.counter_account_id,debit:row.transaction_type==='صرف'?amount:0,credit:row.transaction_type==='قبض'?amount:0,description:row.description||'الحساب المقابل'};
+ const lineB={account_id:requiredAccount(cashCode),debit:row.transaction_type==='قبض'?amount:0,credit:row.transaction_type==='صرف'?amount:0,description:'حركة الصندوق / البنك'};
+ await postAutoJournal('AUTO-CASH-'+id,row.transaction_date||today(),(row.transaction_type==='قبض'?'قبض: ':'صرف: ')+(row.description||''),[lineA,lineB]);
+}
+async function loadLedgerLines(){
+ const r=await db.from('journal_entry_lines').select('account_id,debit,credit').eq('organization_id',orgId);
+ if(r.error)throw r.error;return r.data||[];
+}
+async function getLedgerTotals(){
+ if(!(cache.accounts||[]).length)await load('accounts');
+ const lines=await loadLedgerLines(),map=new Map((cache.accounts||[]).map(a=>[a.id,a]));
+ let revenue=0,expenses=0,assets=0,liabilities=0,equity=0,totalDebit=0,totalCredit=0;
+ for(const l of lines){
+  const a=map.get(l.account_id);if(!a)continue;
+  const d=Number(l.debit||0),c=Number(l.credit||0);totalDebit+=d;totalCredit+=c;
+  const t=String(a.account_type||'');
+  if(t==='إيرادات')revenue+=c-d;
+  else if(t==='مصروفات')expenses+=d-c;
+  else if(t==='أصول')assets+=d-c;
+  else if(t==='خصوم')liabilities+=c-d;
+  else if(t==='حقوق ملكية')equity+=c-d;
+ }
+ return {lines,revenue:roundMoney(revenue),expenses:roundMoney(expenses),profit:roundMoney(revenue-expenses),assets:roundMoney(assets),liabilities:roundMoney(liabilities),equity:roundMoney(equity),totalDebit:roundMoney(totalDebit),totalCredit:roundMoney(totalCredit)};
+}
+async function getNetProfitFromLedger(){return (await getLedgerTotals()).profit}
+async function loadReports(){
+ try{
+  if(!(cache.accounts||[]).length)await load('accounts');
+  const data=await getLedgerTotals();
+  $('reportRevenue').textContent=money(data.revenue);$('reportExpenses').textContent=money(data.expenses);$('reportNetProfit').textContent=money(data.profit);
+  const missing=await db.from('cash_transactions').select('id',{count:'exact',head:true}).eq('organization_id',orgId).is('counter_account_id',null);
+  if(missing.error && !String(missing.error.message||'').includes('counter_account_id'))throw missing.error;
+  $('reportCashPending').textContent=String(missing.count||0);
+  $('incomeRows').innerHTML=`<tr><td>إجمالي الإيرادات</td><td>${money(data.revenue)}</td></tr><tr><td>إجمالي المصروفات والتكاليف</td><td>${money(data.expenses)}</td></tr><tr><th>صافي الربح / (الخسارة)</th><th>${money(data.profit)}</th></tr>`;
+  const equityIncludingProfit=roundMoney(data.equity+data.profit);
+  $('balanceSheetRows').innerHTML=`<tr><td>إجمالي الأصول</td><td>${money(data.assets)}</td></tr><tr><td>إجمالي الخصوم</td><td>${money(data.liabilities)}</td></tr><tr><td>حقوق الملكية والأرباح الحالية</td><td>${money(equityIncludingProfit)}</td></tr><tr><th>إجمالي الخصوم وحقوق الملكية</th><th>${money(data.liabilities+equityIncludingProfit)}</th></tr>`;
+  const totals=new Map();
+  for(const l of data.lines){const old=totals.get(l.account_id)||{debit:0,credit:0};old.debit+=Number(l.debit||0);old.credit+=Number(l.credit||0);totals.set(l.account_id,old)}
+  const accounts=(cache.accounts||[]).filter(a=>totals.has(a.id)).sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true}));
+  $('trialBalanceRows').innerHTML=accounts.length?accounts.map(a=>{const v=totals.get(a.id),bal=roundMoney(v.debit-v.credit);return `<tr><td>${cell(a.code)}</td><td>${cell(a.name)}</td><td>${money(v.debit)}</td><td>${money(v.credit)}</td><td>${money(bal)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد قيود مرحلة حتى الآن</td></tr>';
+  $('tbDebit').textContent=money(data.totalDebit);$('tbCredit').textContent=money(data.totalCredit);$('tbDifference').textContent=money(data.totalDebit-data.totalCredit);
+ }catch(e){
+  $('incomeRows').innerHTML=`<tr><td colspan="2" class="empty">تعذر تحميل قائمة الدخل: ${esc(e.message)}</td></tr>`;
+  $('trialBalanceRows').innerHTML=`<tr><td colspan="5" class="empty">تعذر تحميل ميزان المراجعة: ${esc(e.message)}</td></tr>`;
+  $('balanceSheetRows').innerHTML=`<tr><td colspan="2" class="empty">تعذر تحميل الميزانية: ${esc(e.message)}</td></tr>`;
+  toast('تعذر تحميل التقارير: '+e.message);
+ }
+}
+ async function postOldTransactions(){
+ const btn=$('postOldTransactions');btn.disabled=true;btn.textContent='جارٍ الترحيل...';
+ let done=0,skipped=0,errors=[];
+ try{
+  if(!(cache.accounts||[]).length)await load('accounts');
+  const sales=await db.from('sales').select('*').eq('organization_id',orgId);if(sales.error)throw sales.error;
+  const purchases=await db.from('purchases').select('*').eq('organization_id',orgId);if(purchases.error)throw purchases.error;
+  const products=await db.from('products').select('*').eq('organization_id',orgId);if(products.error)throw products.error;
+  const productRows=products.data||[];
+  for(const sale of(sales.data||[])){
+   const key='AUTO-SALE-'+sale.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
+   const q=await db.from('sale_items').select('product_id,quantity,unit_price,line_total').eq('organization_id',orgId).eq('sale_id',sale.id);if(q.error)throw q.error;
+   const cost=(q.data||[]).reduce((n,l)=>{const p=productRows.find(x=>x.id===l.product_id);return n+Number(l.quantity||0)*Number(p?.purchase_price||0)},0);
+   const paid=roundMoney(sale.paid||0),due=roundMoney(Math.max(0,Number(sale.total||0)-paid)),lines=[];
+   if(paid>0)lines.push(journalLine(paymentAccountCode(sale.payment_method),paid,0,'تحصيل مبيعات'));
+   if(due>0)lines.push(journalLine('1200',due,0,'ذمم عملاء'));
+   lines.push(journalLine('4100',0,Number(sale.total||0),'إيرادات مبيعات'));
+   if(roundMoney(cost)>0){lines.push(journalLine('5100',cost,0,'تكلفة بضاعة مباعة'));lines.push(journalLine('1300',0,cost,'تخفيض المخزون'))}
+   try{await postAutoJournal(key,sale.invoice_date,'ترحيل فاتورة مبيعات '+(sale.invoice_number||sale.id),lines);done++}catch(e){errors.push('مبيعات '+(sale.invoice_number||sale.id)+': '+e.message)}
+  }
+  for(const pur of(purchases.data||[])){
+   const key='AUTO-PURCHASE-'+pur.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
+   const paid=roundMoney(pur.paid||0),total=roundMoney(pur.total||0),due=roundMoney(Math.max(0,total-paid)),lines=[journalLine('1300',total,0,'مشتريات مخزون')];
+   if(paid>0)lines.push(journalLine(paymentAccountCode(pur.payment_method),0,paid,'المدفوع للمورد'));
+   if(due>0)lines.push(journalLine('2100',0,due,'ذمم الموردين'));
+   try{await postAutoJournal(key,pur.invoice_date,'ترحيل فاتورة مشتريات '+(pur.invoice_number||pur.id),lines);done++}catch(e){errors.push('مشتريات '+(pur.invoice_number||pur.id)+': '+e.message)}
+  }
+  const expenses=await db.from('expenses').select('*').eq('organization_id',orgId);if(expenses.error)throw expenses.error;
+  for(const ex of(expenses.data||[])){
+   const key='AUTO-EXPENSE-'+ex.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
+   try{await postExpenseJournal(ex.id,ex);done++}catch(e){errors.push('مصروف '+(ex.description||ex.id)+': '+e.message)}
+  }
+  const cash=await db.from('cash_transactions').select('*').eq('organization_id',orgId);if(cash.error)throw cash.error;
+  for(const tx of(cash.data||[])){
+   const key='AUTO-CASH-'+tx.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
+   if(!tx.counter_account_id){skipped++;continue}
+   try{await postCashJournal(tx.id,tx);done++}catch(e){errors.push('حركة صندوق '+tx.id+': '+e.message)}
+  }
+  toast(`اكتمل الترحيل: ${done} عملية جديدة، ${skipped} متجاوزة، ${errors.length} أخطاء`);
+  if(errors.length)console.warn('Auto-post errors:',errors);
+  await loadJournalEntries();await refreshDashboard();await loadReports();
+  if(errors.length)alert('بعض العمليات لم تُرحّل:\n'+errors.slice(0,8).join('\n'));
+ }catch(e){toast('تعذر إكمال الترحيل: '+e.message)}
+ finally{btn.disabled=false;btn.textContent='ترحيل العمليات السابقة'}
+}
+$('postOldTransactions').onclick=postOldTransactions;
+$('refreshReports').onclick=loadReports;
+
 async function ensureDefaultAccounts(){
- if(!orgId)return;
+ if(!orgId) return;
  const check=await db.from('accounts').select('id').eq('organization_id',orgId).limit(1);
- if(check.error)throw check.error;
- if((check.data||[]).length)return;
+ if(check.error) throw check.error;
+ if((check.data||[]).length) return;
  const defaults=[
-  ['1000','الأصول','asset'],['1100','النقدية وما في حكمها','asset'],['1110','الصندوق النقدي','asset'],
-  ['1120','البنك','asset'],['1130','مبالغ لدى شركات البطاقات (فيزا)','asset'],['1200','ذمم العملاء','asset'],
-  ['1300','مخزون البضاعة','asset'],['2000','الخصوم','liability'],['2100','ذمم الموردين','liability'],
-  ['3000','حقوق الملكية','equity'],['3100','رأس المال','equity'],['3200','الأرباح المحتجزة','equity'],
-  ['4000','الإيرادات','revenue'],['4100','مبيعات البضاعة','revenue'],['4200','مردودات ومسموحات المبيعات','revenue'],
-  ['5000','المصروفات','expense'],['5100','تكلفة البضاعة المباعة','expense'],['5200','مصروفات تشغيلية','expense'],
-  ['5300','خصومات مسموح بها','expense']
+  ['1000','الأصول','أصول'],
+  ['1100','النقدية وما في حكمها','أصول'],
+  ['1110','الصندوق النقدي','أصول'],
+  ['1120','البنك','أصول'],
+  ['1130','مبالغ لدى شركات البطاقات (فيزا)','أصول'],
+  ['1200','ذمم العملاء','أصول'],
+  ['1300','مخزون البضاعة','أصول'],
+  ['2000','الخصوم','خصوم'],
+  ['2100','ذمم الموردين','خصوم'],
+  ['3000','حقوق الملكية','حقوق ملكية'],
+  ['3100','رأس المال','حقوق ملكية'],
+  ['3200','الأرباح المحتجزة','حقوق ملكية'],
+  ['4000','الإيرادات','إيرادات'],
+  ['4100','مبيعات البضاعة','إيرادات'],
+  ['4200','مردودات ومسموحات المبيعات','إيرادات'],
+  ['5000','المصروفات','مصروفات'],
+  ['5100','تكلفة البضاعة المباعة','مصروفات'],
+  ['5200','مصروفات تشغيلية','مصروفات'],
+  ['5300','خصومات مسموح بها','مصروفات']
  ].map(([code,name,account_type])=>({organization_id:orgId,code,name,account_type,is_active:true}));
  const inserted=await db.from('accounts').insert(defaults);
  if(inserted.error){
   const retry=await db.from('accounts').select('id').eq('organization_id',orgId).limit(1);
-  if(retry.error)throw inserted.error;
-  if(!(retry.data||[]).length)throw inserted.error;
+  if(retry.error) throw inserted.error;
+  if(!(retry.data||[]).length) throw inserted.error;
  }
 }
+
 async function refreshAll(){
- try{await load('accounts');await ensureDefaultAccounts();await refreshType('accounts')}
- catch(e){toast('تعذر تجهيز دليل الحسابات: '+e.message);console.error('Default chart of accounts:',e)}
- for(const t of Object.keys(defs))if(t!=='accounts')await safeLoad(t);
- await loadJournalEntries();await refreshDashboard();
+ try{
+  await load('accounts');
+  await ensureDefaultAccounts();
+  await refreshType('accounts');
+ }catch(e){
+  toast('تعذر تجهيز دليل الحسابات: '+e.message);
+  console.error('Default chart of accounts:',e);
+ }
+ for(const t of Object.keys(defs)) if(t!=='accounts') await safeLoad(t);
+ await loadJournalEntries();
+ await refreshDashboard();
+ await loadReports();
 }
 $('refresh').onclick=refreshAll;
+
+/* JOURNAL ENTRY SYSTEM */
+
 function accountOptions(){
  const accounts=cache.accounts||[];
  return '<option value="">اختر الحساب</option>'+accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.code)} - ${esc(a.name)}</option>`).join('');
 }
+
 function addJournalLine(){
  const tr=document.createElement('tr');
- tr.innerHTML=`<td><select class="account-select j-account" required>${accountOptions()}</select></td><td><input class="j-line-description" placeholder="بيان السطر"></td><td><input class="j-debit" type="number" min="0" step="0.01" value="0"></td><td><input class="j-credit" type="number" min="0" step="0.01" value="0"></td><td><button type="button" class="danger remove-j-line">حذف</button></td>`;
+ tr.innerHTML=`
+  <td><select class="account-select j-account" required>${accountOptions()}</select></td>
+  <td><input class="j-line-description" placeholder="بيان السطر"></td>
+  <td><input class="j-debit" type="number" min="0" step="0.01" value="0"></td>
+  <td><input class="j-credit" type="number" min="0" step="0.01" value="0"></td>
+  <td><button type="button" class="danger remove-j-line">حذف</button></td>`;
  $('journalLineRows').appendChild(tr);
  tr.querySelectorAll('.j-debit,.j-credit').forEach(el=>el.addEventListener('input',()=>{
   const debit=tr.querySelector('.j-debit'),credit=tr.querySelector('.j-credit');
@@ -536,6 +810,7 @@ function addJournalLine(){
  tr.querySelector('.remove-j-line').onclick=()=>{tr.remove();updateJournalTotals()};
  updateJournalTotals();
 }
+
 function getJournalLines(){
  return [...$('journalLineRows').querySelectorAll('tr')].map(tr=>({
   account_id:tr.querySelector('.j-account').value,
@@ -544,60 +819,141 @@ function getJournalLines(){
   credit:Number(tr.querySelector('.j-credit').value||0)
  }));
 }
+
 function updateJournalTotals(){
- const lines=getJournalLines(),debit=lines.reduce((s,l)=>s+l.debit,0),credit=lines.reduce((s,l)=>s+l.credit,0);
+ const lines=getJournalLines();
+ const debit=lines.reduce((s,l)=>s+l.debit,0);
+ const credit=lines.reduce((s,l)=>s+l.credit,0);
  const balanced=debit>0&&Math.abs(debit-credit)<0.005;
- $('jDebitTotal').textContent=money(debit);$('jCreditTotal').textContent=money(credit);
+ $('jDebitTotal').textContent=money(debit);
+ $('jCreditTotal').textContent=money(credit);
  $('jBalanceStatus').textContent=balanced?'متوازن ✓':'غير متوازن';
  $('jBalanceStatus').className=balanced?'balanced':'unbalanced';
  $('saveJournal').disabled=!balanced||lines.length<2||lines.some(l=>!l.account_id||((l.debit>0)===(l.credit>0)));
  return {lines,debit,credit,balanced};
 }
+
 function openJournalModal(){
- if(!(cache.accounts||[]).length){toast('أضف حسابات في دليل الحسابات أولاً');return}
- $('journalForm').reset();$('jDate').value=today();$('jReference').value='JE-'+Date.now();
- $('journalLineRows').innerHTML='';addJournalLine();addJournalLine();
- $('journalModal').classList.add('open');updateJournalTotals();
+ if(!(cache.accounts||[]).length){
+  toast('أضف حسابات في دليل الحسابات أولاً');
+  return;
+ }
+ $('journalForm').reset();
+ $('jDate').value=today();
+ $('jReference').value='JE-'+Date.now();
+ $('journalLineRows').innerHTML='';
+ addJournalLine();addJournalLine();
+ $('journalModal').classList.add('open');
+ updateJournalTotals();
 }
-$('addJournal').onclick=openJournalModal;$('addJournalLine').onclick=addJournalLine;
+
+$('addJournal').onclick=openJournalModal;
+$('addJournalLine').onclick=addJournalLine;
 $('cancelJournal').onclick=()=>$('journalModal').classList.remove('open');
-$('journalForm').onsubmit=async e=>{
- e.preventDefault();const result=updateJournalTotals();
- if(!result.balanced||result.lines.length<2){toast('القيد غير متوازن أو ينقصه سطران على الأقل');return}
- if(result.lines.some(l=>!l.account_id||((l.debit>0)===(l.credit>0)))){toast('تأكد من اختيار حساب ومن إدخال مدين أو دائن لكل سطر');return}
+ $('journalForm').onsubmit=async e=>{
+ e.preventDefault();
+ const result=updateJournalTotals();
+ if(!result.balanced||result.lines.length<2){
+  toast('القيد غير متوازن أو ينقصه سطران على الأقل');
+  return;
+ }
+ if(result.lines.some(l=>!l.account_id||((l.debit>0)===(l.credit>0)))){
+  toast('تأكد من اختيار حساب ومن إدخال مدين أو دائن لكل سطر');
+  return;
+ }
  const accountIds=new Set((cache.accounts||[]).map(a=>a.id));
- if(result.lines.some(l=>!accountIds.has(l.account_id))){toast('يوجد حساب غير تابع للمؤسسة الحالية');return}
- $('saveJournal').disabled=true;$('saveJournal').textContent='جارٍ الحفظ...';
+ if(result.lines.some(l=>!accountIds.has(l.account_id))){
+  toast('يوجد حساب غير تابع للمؤسسة الحالية');
+  return;
+ }
+
+ $('saveJournal').disabled=true;
+ $('saveJournal').textContent='جارٍ الحفظ...';
  let headerId=null;
  try{
-  const header={organization_id:orgId,entry_number:$('jReference').value.trim()||('JE-'+Date.now()),entry_date:$('jDate').value,description:$('jDescription').value.trim(),total_debit:result.debit,total_credit:result.credit,status:'posted'};
-  const h=await db.from('journal_entries').insert(header).select('id').single();if(h.error)throw h.error;headerId=h.data.id;
-  const lineRows=result.lines.map(l=>({organization_id:orgId,journal_entry_id:headerId,account_id:l.account_id,description:l.description||null,debit:l.debit,credit:l.credit}));
+  const header={
+   organization_id:orgId,
+   entry_number:$('jReference').value.trim()||('JE-'+Date.now()),
+   entry_date:$('jDate').value,
+   description:$('jDescription').value.trim(),
+   total_debit:result.debit,
+   total_credit:result.credit,
+   status:'posted'
+  };
+
+  const h=await db.from('journal_entries').insert(header).select('id').single();
+  if(h.error)throw h.error;
+  headerId=h.data.id;
+
+  const lineRows=result.lines.map(l=>({
+   organization_id:orgId,
+   journal_entry_id:headerId,
+   account_id:l.account_id,
+   description:l.description||null,
+   debit:l.debit,
+   credit:l.credit
+  }));
+
   const saved=await db.from('journal_entry_lines').insert(lineRows);
-  if(saved.error){await db.from('journal_entries').delete().eq('id',headerId).eq('organization_id',orgId);throw saved.error}
-  $('journalModal').classList.remove('open');toast('تم حفظ القيد وترحيل سطوره بنجاح');
-  await loadJournalEntries();await refreshDashboard();
- }catch(err){toast('تعذر حفظ القيد: '+err.message)}
- finally{$('saveJournal').textContent='حفظ وترحيل القيد';updateJournalTotals()}
+  if(saved.error){
+   await db.from('journal_entries').delete().eq('id',headerId).eq('organization_id',orgId);
+   throw saved.error;
+  }
+
+  $('journalModal').classList.remove('open');
+  toast('تم حفظ القيد وترحيل سطوره بنجاح');
+  await loadJournalEntries();
+  await refreshDashboard();
+ }catch(err){
+  $('modalNotice').textContent=''; 
+  toast('تعذر حفظ القيد: '+err.message);
+ }finally{
+  $('saveJournal').textContent='حفظ وترحيل القيد';
+  updateJournalTotals();
+ }
 };
+
 async function removeJournalEntry(id){
  if(!confirm('سيتم حذف القيد وجميع سطوره. هل تريد المتابعة؟'))return;
  try{
-  const lines=await db.from('journal_entry_lines').delete().eq('journal_entry_id',id).eq('organization_id',orgId);if(lines.error)throw lines.error;
-  const head=await db.from('journal_entries').delete().eq('id',id).eq('organization_id',orgId);if(head.error)throw head.error;
-  toast('تم حذف القيد');await loadJournalEntries();
+  const lines=await db.from('journal_entry_lines').delete().eq('journal_entry_id',id).eq('organization_id',orgId);
+  if(lines.error)throw lines.error;
+  const head=await db.from('journal_entries').delete().eq('id',id).eq('organization_id',orgId);
+  if(head.error)throw head.error;
+  toast('تم حذف القيد');
+  await loadJournalEntries();
  }catch(e){toast('تعذر حذف القيد: '+e.message)}
 }
 window.removeJournalEntry=removeJournalEntry;
+
 async function loadJournalEntries(){
- const {data,error}=await db.from('journal_entries').select('id,entry_number,entry_date,description,total_debit,total_credit,status').eq('organization_id',orgId).order('entry_date',{ascending:false});
- if(error){console.error(error);$('rows-journal').innerHTML=`<tr><td colspan="7" class="empty">${esc(error.message)}</td></tr>`;return}
+ const {data,error}=await db.from('journal_entries')
+  .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
+  .eq('organization_id',orgId)
+  .order('entry_date',{ascending:false});
+ if(error){
+  console.error(error);
+  $('rows-journal').innerHTML=`<tr><td colspan="7" class="empty">${esc(error.message)}</td></tr>`;
+  return;
+ }
  const rows=data||[];
- $('rows-journal').innerHTML=rows.length?rows.map(r=>`<tr><td>${cell(r.entry_date)}</td><td>${cell(r.description)}</td><td>${cell(r.entry_number)}</td><td>${money(r.total_debit)}</td><td>${money(r.total_credit)}</td><td>${r.status==='posted'?'مرحّل':'مسودة'}</td><td><button class="danger" onclick="removeJournalEntry('${r.id}')">حذف</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">لا توجد قيود يومية محفوظة</td></tr>';
+ $('rows-journal').innerHTML=rows.length?rows.map(r=>`
+  <tr>
+   <td>${cell(r.entry_date)}</td>
+   <td>${cell(r.description)}</td>
+   <td>${cell(r.entry_number)}</td>
+   <td>${money(r.total_debit)}</td>
+   <td>${money(r.total_credit)}</td>
+   <td>${r.status==='posted'?'مرحّل':'مسودة'}</td>
+   <td><button class="danger" onclick="removeJournalEntry('${r.id}')">حذف</button></td>
+  </tr>`).join(''):'<tr><td colspan="7" class="empty">لا توجد قيود يومية محفوظة</td></tr>';
 }
+
 document.querySelectorAll('[data-search]').forEach(inp=>inp.oninput=()=>{
- const t=inp.dataset.search,q=inp.value.toLowerCase(),old=cache[t]||[];
- const filtered=old.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),el=$('rows-'+t);
+ const t=inp.dataset.search,q=inp.value.toLowerCase();
+ const old=cache[t]||[];
+ const filtered=old.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+ const el=$('rows-'+t);
  if(!el)return;
  const temp=cache[t];cache[t]=filtered;renderRows(t);cache[t]=temp;
 });
