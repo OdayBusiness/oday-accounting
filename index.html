@@ -802,8 +802,8 @@ async function refreshAll(){
  await refreshDashboard();
  await loadReports();
 }
-$('refresh').onclick=refreshAll;
-
+const refreshButton = $('refresh');
+if (refreshButton) refreshButton.onclick = refreshAll;
 /* JOURNAL ENTRY SYSTEM */
 
 function accountOptions(){
