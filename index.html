@@ -157,8 +157,9 @@
   <article class="stat"><div class="stat-top">حركات صندوق تحتاج تصنيفاً</div><strong id="reportCashPending">0</strong></article>
  </div>
  <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>قائمة الدخل</h3><span>حسب القيود المرحلة</span></div><div class="table-wrap"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="incomeRows"><tr><td colspan="2" class="empty">جارٍ تحميل التقرير</td></tr></tbody></table></div></div>
-  <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>الميزانية العمومية</h3><span>المركز المالي من القيود المرحلة</span></div><div class="table-wrap"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="balanceSheetRows"><tr><td colspan="2" class="empty">جارٍ تحميل التقرير</td></tr></tbody></table></div></div>
+ <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>الميزانية العمومية</h3><span>المركز المالي من القيود المرحلة</span></div><div class="table-wrap"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="balanceSheetRows"><tr><td colspan="2" class="empty">جارٍ تحميل التقرير</td></tr></tbody></table></div></div>
  <div class="panel"><div class="panel-head"><h3>ميزان المراجعة</h3><span>أرصدة الحسابات</span></div><div class="table-wrap"><table><thead><tr><th>رمز الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody id="trialBalanceRows"><tr><td colspan="5" class="empty">جارٍ تحميل التقرير</td></tr></tbody><tfoot><tr><th colspan="2">الإجمالي</th><th id="tbDebit">₪ 0.00</th><th id="tbCredit">₪ 0.00</th><th id="tbDifference">₪ 0.00</th></tr></tfoot></table></div></div>
+</section>
 </section>
 </main>
 </div>
@@ -316,7 +317,8 @@ $('authSubmit').onclick=async()=>{
  }catch(e){$('authError').textContent=e.message||'تعذر تسجيل الدخول'}
  finally{$('authSubmit').disabled=false}
 };
- async function ensureOrg(defaultName){
+
+async function ensureOrg(defaultName){
  const uid=session.user.id;
  let {data,error}=await db.from('organization_members').select('organization_id,role,organizations(id,name)').eq('user_id',uid);
  if(error)throw error;
@@ -332,8 +334,7 @@ $('authSubmit').onclick=async()=>{
  $('orgSelect').innerHTML=orgs.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
  $('orgSelect').value=orgId;
 }
-
-async function showApp(){
+ async function showApp(){
  $('auth').style.display='none';$('app').style.display='flex';
  $('userLabel').textContent=session.user.email||'مدير النظام';
  $('today').textContent=new Date().toLocaleDateString('ar-PS',{year:'numeric',month:'long',day:'numeric'});
@@ -457,7 +458,26 @@ async function openModal(type,record=null){
  }).join('');
  if(record){for(const [key] of d.fields){const el=$('formFields').querySelector(`[name="${key}"]`);if(el && record[key]!==undefined)el.value=String(record[key]??'');}}
  $('modal').classList.add('open');
-}$('saveBtn').disabled=true;
+}
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));
+$('cancelModal').onclick=()=>$('modal').classList.remove('open');
+
+$('recordForm').onsubmit=async e=>{
+ e.preventDefault();
+ const d=defs[currentType],fd=new FormData(e.target),row={organization_id:orgId};
+ for(const [k,v] of fd.entries()){
+  if(k==='supplier_id'||k==='customer_id'||k==='counter_account_id'){row[k]=v||null;continue}
+  row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)?(v===''?0:Number(v)):(k==='is_active'?v==='true':v);
+ }
+ if(['sales','purchases'].includes(currentType)){
+  row.subtotal=Number(row.total||0);
+  row.discount=0;
+  row.status=Number(row.paid||0)>=Number(row.total||0)?'paid':(Number(row.paid||0)>0?'partial':'unpaid');
+  if(Number(row.paid||0)>Number(row.total||0)){$('modalNotice').textContent='المبلغ المدفوع لا يجوز أن يتجاوز إجمالي الفاتورة.';return}
+  if(Number(row.total||0)<=0||Number(row.paid||0)<0){$('modalNotice').textContent='تأكد من أن إجمالي الفاتورة موجب والمدفوع غير سالب.';return}
+ }
+ $('saveBtn').disabled=true;
  try{
   let savedRecord;
   if(editingId){
@@ -479,9 +499,7 @@ async function openModal(type,record=null){
  }catch(err){$('modalNotice').textContent='تعذر الحفظ: '+err.message;toast('لم يتم الحفظ: '+err.message)}
  finally{$('saveBtn').disabled=false}
 };
-
-
-let invoiceKind=null,invoiceLines=[];
+ let invoiceKind=null,invoiceLines=[];
 function openInvoiceModal(type){
  invoiceKind=type;invoiceLines=[];
  const isSale=type==='sales';
@@ -561,7 +579,8 @@ async function safeLoad(type){
  try{await refreshType(type)}
  catch(e){toast('مشكلة في '+type+': '+e.message);const el=$('rows-'+type);if(el)el.innerHTML=`<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`}
 }
- async function refreshDashboard(){
+
+async function refreshDashboard(){
  const names=['sales','purchases','expenses','customers','suppliers','products'];
  for(const t of names){try{await load(t)}catch(e){cache[t]=[];console.warn(t,e.message)}}
  const total=t=>(cache[t]||[]).reduce((s,r)=>s+Number(r.total??r.amount??0),0);
@@ -590,10 +609,10 @@ async function postAutoJournal(entryNumber,entryDate,description,lines){
  const debit=roundMoney(clean.reduce((n,l)=>n+l.debit,0)),credit=roundMoney(clean.reduce((n,l)=>n+l.credit,0));
  if(!clean.length)return null;
  if(Math.abs(debit-credit)>0.005)throw new Error('القيد غير متوازن: المدين '+debit+' والدائن '+credit);
- const found=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',entryNumber).maybeSingle();
+ const found=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('reference',entryNumber).maybeSingle();
  if(found.error)throw found.error;
  let id=found.data?.id||null;
- const header={organization_id:orgId,entry_number:entryNumber,entry_date:entryDate||today(),description,total_debit:debit,total_credit:credit,status:'posted'};
+ const header={organization_id:orgId,reference:entryNumber,entry_date:entryDate||today(),description,total_debit:debit,total_credit:credit,status:'posted'};
  if(id){
   const del=await db.from('journal_entry_lines').delete().eq('organization_id',orgId).eq('journal_entry_id',id);if(del.error)throw del.error;
   const upd=await db.from('journal_entries').update(header).eq('organization_id',orgId).eq('id',id);if(upd.error)throw upd.error;
@@ -641,7 +660,7 @@ async function postCashJournal(id,row){
  const cashCode=paymentAccountCode(row.payment_method);
  const lineA={account_id:row.counter_account_id,debit:row.transaction_type==='صرف'?amount:0,credit:row.transaction_type==='قبض'?amount:0,description:row.description||'الحساب المقابل'};
  const lineB={account_id:requiredAccount(cashCode),debit:row.transaction_type==='قبض'?amount:0,credit:row.transaction_type==='صرف'?amount:0,description:'حركة الصندوق / البنك'};
- await postAutoJournal('AUTO-CASH-'+id,row.transaction_date||today(),(row.transaction_type==='قبض'?'قبض: ':'صرف: ')+(row.description||''),[lineA,lineB]);
+  await postAutoJournal('AUTO-CASH-'+id,row.transaction_date||today(),(row.transaction_type==='قبض'?'قبض: ':'صرف: ')+(row.description||''),[lineA,lineB]);
 }
 async function loadLedgerLines(){
  const r=await db.from('journal_entry_lines').select('account_id,debit,credit').eq('organization_id',orgId);
@@ -687,7 +706,7 @@ async function loadReports(){
   toast('تعذر تحميل التقارير: '+e.message);
  }
 }
- async function postOldTransactions(){
+async function postOldTransactions(){
  const btn=$('postOldTransactions');btn.disabled=true;btn.textContent='جارٍ الترحيل...';
  let done=0,skipped=0,errors=[];
  try{
@@ -697,7 +716,7 @@ async function loadReports(){
   const products=await db.from('products').select('*').eq('organization_id',orgId);if(products.error)throw products.error;
   const productRows=products.data||[];
   for(const sale of(sales.data||[])){
-   const key='AUTO-SALE-'+sale.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
+   const key='AUTO-SALE-'+sale.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('reference',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
    const q=await db.from('sale_items').select('product_id,quantity,unit_price,line_total').eq('organization_id',orgId).eq('sale_id',sale.id);if(q.error)throw q.error;
    const cost=(q.data||[]).reduce((n,l)=>{const p=productRows.find(x=>x.id===l.product_id);return n+Number(l.quantity||0)*Number(p?.purchase_price||0)},0);
    const paid=roundMoney(sale.paid||0),due=roundMoney(Math.max(0,Number(sale.total||0)-paid)),lines=[];
@@ -708,7 +727,7 @@ async function loadReports(){
    try{await postAutoJournal(key,sale.invoice_date,'ترحيل فاتورة مبيعات '+(sale.invoice_number||sale.id),lines);done++}catch(e){errors.push('مبيعات '+(sale.invoice_number||sale.id)+': '+e.message)}
   }
   for(const pur of(purchases.data||[])){
-   const key='AUTO-PURCHASE-'+pur.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
+   const key='AUTO-PURCHASE-'+pur.id;const ex=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('reference',key).maybeSingle();if(ex.error)throw ex.error;if(ex.data){skipped++;continue}
    const paid=roundMoney(pur.paid||0),total=roundMoney(pur.total||0),due=roundMoney(Math.max(0,total-paid)),lines=[journalLine('1300',total,0,'مشتريات مخزون')];
    if(paid>0)lines.push(journalLine(paymentAccountCode(pur.payment_method),0,paid,'المدفوع للمورد'));
    if(due>0)lines.push(journalLine('2100',0,due,'ذمم الموردين'));
@@ -716,12 +735,12 @@ async function loadReports(){
   }
   const expenses=await db.from('expenses').select('*').eq('organization_id',orgId);if(expenses.error)throw expenses.error;
   for(const ex of(expenses.data||[])){
-   const key='AUTO-EXPENSE-'+ex.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
+   const key='AUTO-EXPENSE-'+ex.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('reference',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
    try{await postExpenseJournal(ex.id,ex);done++}catch(e){errors.push('مصروف '+(ex.description||ex.id)+': '+e.message)}
   }
   const cash=await db.from('cash_transactions').select('*').eq('organization_id',orgId);if(cash.error)throw cash.error;
   for(const tx of(cash.data||[])){
-   const key='AUTO-CASH-'+tx.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('entry_number',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
+   const key='AUTO-CASH-'+tx.id;const has=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('reference',key).maybeSingle();if(has.error)throw has.error;if(has.data){skipped++;continue}
    if(!tx.counter_account_id){skipped++;continue}
    try{await postCashJournal(tx.id,tx);done++}catch(e){errors.push('حركة صندوق '+tx.id+': '+e.message)}
   }
@@ -807,6 +826,7 @@ function addJournalLine(){
   if(el===credit&&Number(credit.value)>0)debit.value='0';
   updateJournalTotals();
  }));
+  }));
  tr.querySelector('.remove-j-line').onclick=()=>{tr.remove();updateJournalTotals()};
  updateJournalTotals();
 }
@@ -850,7 +870,8 @@ function openJournalModal(){
 $('addJournal').onclick=openJournalModal;
 $('addJournalLine').onclick=addJournalLine;
 $('cancelJournal').onclick=()=>$('journalModal').classList.remove('open');
- $('journalForm').onsubmit=async e=>{
+
+$('journalForm').onsubmit=async e=>{
  e.preventDefault();
  const result=updateJournalTotals();
  if(!result.balanced||result.lines.length<2){
@@ -873,7 +894,7 @@ $('cancelJournal').onclick=()=>$('journalModal').classList.remove('open');
  try{
   const header={
    organization_id:orgId,
-   entry_number:$('jReference').value.trim()||('JE-'+Date.now()),
+   reference:$('jReference').value.trim()||('JE-'+Date.now()),
    entry_date:$('jDate').value,
    description:$('jDescription').value.trim(),
    total_debit:result.debit,
@@ -928,7 +949,7 @@ window.removeJournalEntry=removeJournalEntry;
 
 async function loadJournalEntries(){
  const {data,error}=await db.from('journal_entries')
-  .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
+  .select('id,reference,entry_date,description,total_debit,total_credit,status')
   .eq('organization_id',orgId)
   .order('entry_date',{ascending:false});
  if(error){
@@ -941,7 +962,7 @@ async function loadJournalEntries(){
   <tr>
    <td>${cell(r.entry_date)}</td>
    <td>${cell(r.description)}</td>
-   <td>${cell(r.entry_number)}</td>
+   <td>${cell(r.reference)}</td>
    <td>${money(r.total_debit)}</td>
    <td>${money(r.total_credit)}</td>
    <td>${r.status==='posted'?'مرحّل':'مسودة'}</td>
