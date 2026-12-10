@@ -298,82 +298,159 @@
 
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- /* ODAY ACCOUNTING - REPORTS */
-function reportDateValue(value){
- return String(value||'').slice(0,10);
+ /* ODAY ACCOUNTING - FIXED REPORTS */
+
+function reportNumber(value){
+  return Number(value || 0);
 }
 
-function reportInRange(row,dateField,from,to){
- const date=reportDateValue(row[dateField]);
- return date && (!from||date>=from) && (!to||date<=to);
+function reportDateInRange(row, field, from, to){
+  const date = String(row[field] || '').slice(0,10);
+  if(!date) return false;
+  return (!from || date >= from) && (!to || date <= to);
 }
 
-function reportSum(rows,field){
- return rows.reduce((sum,row)=>sum+Number(row[field]||0),0);
+function reportTotal(rows, field){
+  return (rows || []).reduce((sum,row)=>{
+    return sum + reportNumber(row[field]);
+  },0);
 }
 
-function setReportValue(id,value){
- const el=document.getElementById(id);
- if(el)el.textContent=money(value);
-}
-
-function setReportText(id,value){
- const el=document.getElementById(id);
- if(el)el.textContent=value;
-}
-
-function currentMonthRange(){
- const now=new Date();
- return {
-  from:new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10),
-  to:now.toISOString().slice(0,10)
- };
+function reportSet(id,value){
+  const el = document.getElementById(id);
+  if(el) el.textContent = money(value);
 }
 
 function renderReports(){
- const from=document.getElementById('reportFrom')?.value||'';
- const to=document.getElementById('reportTo')?.value||'';
+  if(!orgId) return;
 
- const sales=(cache.sales||[]).filter(r=>reportInRange(r,'invoice_date',from,to));
- const purchases=(cache.purchases||[]).filter(r=>reportInRange(r,'invoice_date',from,to));
- const expenses=(cache.expenses||[]).filter(r=>reportInRange(r,'expense_date',from,to));
+  const from = $('reportFrom')?.value || '';
+  const to = $('reportTo')?.value || '';
 
- const salesTotal=reportSum(sales,'total');
- const salesPaid=reportSum(sales,'paid');
- const purchasesTotal=reportSum(purchases,'total');
- const purchasesPaid=reportSum(purchases,'paid');
- const expensesTotal=reportSum(expenses,'amount');
+  if(from && to && from > to){
+    toast('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
+    return;
+  }
 
- setReportValue('reportSales',salesTotal);
- setReportValue('reportReceived',salesPaid);
- setReportValue('reportCustomerDebt',salesTotal-salesPaid);
- setReportValue('reportPurchases',purchasesTotal);
- setReportValue('reportSupplierPaid',purchasesPaid);
- setReportValue('reportSupplierDebt',purchasesTotal-purchasesPaid);
- setReportValue('reportExpenses',expensesTotal);
- setReportValue('reportNet',salesPaid-purchasesPaid-expensesTotal);
+  const allSales = cache.sales || [];
+  const allPurchases = cache.purchases || [];
+  const allExpenses = cache.expenses || [];
+  const allCustomers = cache.customers || [];
+  const allSuppliers = cache.suppliers || [];
+  const allProducts = cache.products || [];
 
- const rows=[
-  ...sales.map(r=>({date:r.invoice_date,type:'مبيعات',description:r.invoice_number||'فاتورة مبيعات',amount:r.total})),
-  ...purchases.map(r=>({date:r.invoice_date,type:'مشتريات',description:r.invoice_number||'فاتورة مشتريات',amount:r.total})),
-  ...expenses.map(r=>({date:r.expense_date,type:'مصروف',description:r.description||'مصروف',amount:r.amount}))
- ].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const sales = allSales.filter(r =>
+    reportDateInRange(r,'invoice_date',from,to)
+  );
 
- const body=document.getElementById('reportRows');
- if(body){
-  body.innerHTML=rows.length?rows.map(r=>`
-   <tr>
-    <td>${cell(r.date)}</td>
-    <td>${cell(r.type)}</td>
-    <td>${cell(r.description)}</td>
-    <td>${money(r.amount)}</td>
-   </tr>`).join(''):'<tr><td colspan="4" class="empty">لا توجد عمليات خلال الفترة المحددة</td></tr>';
- }
+  const purchases = allPurchases.filter(r =>
+    reportDateInRange(r,'invoice_date',from,to)
+  );
+
+  const expenses = allExpenses.filter(r =>
+    reportDateInRange(r,'expense_date',from,to)
+  );
+
+  const salesTotal = reportTotal(sales,'total');
+  const salesPaid = reportTotal(sales,'paid');
+
+  const purchasesTotal = reportTotal(purchases,'total');
+  const purchasesPaid = reportTotal(purchases,'paid');
+
+  const expensesTotal = reportTotal(expenses,'amount');
+
+  const customerDebt =
+    reportTotal(allCustomers,'opening_balance') +
+    allSales.reduce((sum,r)=>{
+      return sum + Math.max(
+        0,
+        reportNumber(r.total) - reportNumber(r.paid)
+      );
+    },0);
+
+  const supplierDebt =
+    reportTotal(allSuppliers,'opening_balance') +
+    allPurchases.reduce((sum,r)=>{
+      return sum + Math.max(
+        0,
+        reportNumber(r.total) - reportNumber(r.paid)
+      );
+    },0);
+
+  const stockValue = allProducts.reduce((sum,p)=>{
+    return sum +
+      reportNumber(p.quantity) *
+      reportNumber(p.purchase_price);
+  },0);
+
+  const approximateResult =
+    salesTotal - purchasesTotal - expensesTotal;
+
+  reportSet('rSales',salesTotal);
+  reportSet('rPurchases',purchasesTotal);
+  reportSet('rExpenses',expensesTotal);
+  reportSet('rResult',approximateResult);
+  reportSet('rReceived',salesPaid);
+  reportSet('rPaid',purchasesPaid + expensesTotal);
+  reportSet('rCustomerDebt',customerDebt);
+  reportSet('rSupplierDebt',supplierDebt);
+  reportSet('rStock',stockValue);
+
+  const details = [
+    {
+      name:'المبيعات',
+      count:sales.length,
+      total:salesTotal
+    },
+    {
+      name:'المشتريات',
+      count:purchases.length,
+      total:purchasesTotal
+    },
+    {
+      name:'المصروفات',
+      count:expenses.length,
+      total:expensesTotal
+    }
+  ];
+
+  $('reportDetails').innerHTML = details.map(item=>`
+    <tr>
+      <td>${esc(item.name)}</td>
+      <td>${item.count}</td>
+      <td>${money(item.total)}</td>
+    </tr>
+  `).join('');
+
+  $('reportDetails').innerHTML += `
+    <tr>
+      <td><b>الإجمالي التقريبي</b></td>
+      <td>${sales.length + purchases.length + expenses.length}</td>
+      <td><b>${money(salesTotal + purchasesTotal + expensesTotal)}</b></td>
+    </tr>
+  `;
 }
 
-function refreshReports(){
- renderReports();
-}
+$('runReports').onclick = renderReports;
+
+$('refresh').onclick = async function(){
+  const button = $('refresh');
+  button.disabled = true;
+  button.textContent = 'جارٍ تحديث البيانات...';
+
+  try{
+    await refreshAll();
+    renderReports();
+    toast('تم تحديث بيانات التقارير');
+  }catch(error){
+    toast('تعذر تحديث التقارير: ' + error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = 'تحديث البيانات';
+  }
+};
+
+/* END ODAY ACCOUNTING REPORTS */
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
