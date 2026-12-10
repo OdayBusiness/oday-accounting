@@ -298,159 +298,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- /* ODAY ACCOUNTING - FIXED REPORTS */
-
-function reportNumber(value){
-  return Number(value || 0);
-}
-
-function reportDateInRange(row, field, from, to){
-  const date = String(row[field] || '').slice(0,10);
-  if(!date) return false;
-  return (!from || date >= from) && (!to || date <= to);
-}
-
-function reportTotal(rows, field){
-  return (rows || []).reduce((sum,row)=>{
-    return sum + reportNumber(row[field]);
-  },0);
-}
-
-function reportSet(id,value){
-  const el = document.getElementById(id);
-  if(el) el.textContent = money(value);
-}
-
-function renderReports(){
-  if(!orgId) return;
-
-  const from = $('reportFrom')?.value || '';
-  const to = $('reportTo')?.value || '';
-
-  if(from && to && from > to){
-    toast('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
-    return;
-  }
-
-  const allSales = cache.sales || [];
-  const allPurchases = cache.purchases || [];
-  const allExpenses = cache.expenses || [];
-  const allCustomers = cache.customers || [];
-  const allSuppliers = cache.suppliers || [];
-  const allProducts = cache.products || [];
-
-  const sales = allSales.filter(r =>
-    reportDateInRange(r,'invoice_date',from,to)
-  );
-
-  const purchases = allPurchases.filter(r =>
-    reportDateInRange(r,'invoice_date',from,to)
-  );
-
-  const expenses = allExpenses.filter(r =>
-    reportDateInRange(r,'expense_date',from,to)
-  );
-
-  const salesTotal = reportTotal(sales,'total');
-  const salesPaid = reportTotal(sales,'paid');
-
-  const purchasesTotal = reportTotal(purchases,'total');
-  const purchasesPaid = reportTotal(purchases,'paid');
-
-  const expensesTotal = reportTotal(expenses,'amount');
-
-  const customerDebt =
-    reportTotal(allCustomers,'opening_balance') +
-    allSales.reduce((sum,r)=>{
-      return sum + Math.max(
-        0,
-        reportNumber(r.total) - reportNumber(r.paid)
-      );
-    },0);
-
-  const supplierDebt =
-    reportTotal(allSuppliers,'opening_balance') +
-    allPurchases.reduce((sum,r)=>{
-      return sum + Math.max(
-        0,
-        reportNumber(r.total) - reportNumber(r.paid)
-      );
-    },0);
-
-  const stockValue = allProducts.reduce((sum,p)=>{
-    return sum +
-      reportNumber(p.quantity) *
-      reportNumber(p.purchase_price);
-  },0);
-
-  const approximateResult =
-    salesTotal - purchasesTotal - expensesTotal;
-
-  reportSet('rSales',salesTotal);
-  reportSet('rPurchases',purchasesTotal);
-  reportSet('rExpenses',expensesTotal);
-  reportSet('rResult',approximateResult);
-  reportSet('rReceived',salesPaid);
-  reportSet('rPaid',purchasesPaid + expensesTotal);
-  reportSet('rCustomerDebt',customerDebt);
-  reportSet('rSupplierDebt',supplierDebt);
-  reportSet('rStock',stockValue);
-
-  const details = [
-    {
-      name:'المبيعات',
-      count:sales.length,
-      total:salesTotal
-    },
-    {
-      name:'المشتريات',
-      count:purchases.length,
-      total:purchasesTotal
-    },
-    {
-      name:'المصروفات',
-      count:expenses.length,
-      total:expensesTotal
-    }
-  ];
-
-  $('reportDetails').innerHTML = details.map(item=>`
-    <tr>
-      <td>${esc(item.name)}</td>
-      <td>${item.count}</td>
-      <td>${money(item.total)}</td>
-    </tr>
-  `).join('');
-
-  $('reportDetails').innerHTML += `
-    <tr>
-      <td><b>الإجمالي التقريبي</b></td>
-      <td>${sales.length + purchases.length + expenses.length}</td>
-      <td><b>${money(salesTotal + purchasesTotal + expensesTotal)}</b></td>
-    </tr>
-  `;
-}
-
-$('runReports').onclick = renderReports;
-
-$('refresh').onclick = async function(){
-  const button = $('refresh');
-  button.disabled = true;
-  button.textContent = 'جارٍ تحديث البيانات...';
-
-  try{
-    await refreshAll();
-    renderReports();
-    toast('تم تحديث بيانات التقارير');
-  }catch(error){
-    toast('تعذر تحديث التقارير: ' + error.message);
-  }finally{
-    button.disabled = false;
-    button.textContent = 'تحديث البيانات';
-  }
-};
-
-/* END ODAY ACCOUNTING REPORTS */
+ 
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
@@ -1042,6 +890,145 @@ document.querySelectorAll('[data-search]').forEach(inp=>inp.oninput=()=>{
  if(!el)return;
  const temp=cache[t];cache[t]=filtered;renderRows(t);cache[t]=temp;
 });
+/* ODAY ACCOUNTING - FIXED REPORTS */
+
+function reportNumber(value){
+  return Number(value || 0);
+}
+
+function reportDateInRange(row, field, from, to){
+  const date = String(row[field] || '').slice(0,10);
+  if(!date) return false;
+  return (!from || date >= from) && (!to || date <= to);
+}
+
+function reportTotal(rows, field){
+  return (rows || []).reduce((sum,row)=>{
+    return sum + reportNumber(row[field]);
+  },0);
+}
+
+function reportSet(id,value){
+  const el = document.getElementById(id);
+  if(el) el.textContent = money(value);
+}
+
+function renderReports(){
+  if(!orgId) return;
+
+  const from = $('reportFrom')?.value || '';
+  const to = $('reportTo')?.value || '';
+
+  if(from && to && from > to){
+    toast('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
+    return;
+  }
+
+  const allSales = cache.sales || [];
+  const allPurchases = cache.purchases || [];
+  const allExpenses = cache.expenses || [];
+  const allCustomers = cache.customers || [];
+  const allSuppliers = cache.suppliers || [];
+  const allProducts = cache.products || [];
+
+  const sales = allSales.filter(r =>
+    reportDateInRange(r,'invoice_date',from,to)
+  );
+
+  const purchases = allPurchases.filter(r =>
+    reportDateInRange(r,'invoice_date',from,to)
+  );
+
+  const expenses = allExpenses.filter(r =>
+    reportDateInRange(r,'expense_date',from,to)
+  );
+
+  const salesTotal = reportTotal(sales,'total');
+  const salesPaid = reportTotal(sales,'paid');
+  const purchasesTotal = reportTotal(purchases,'total');
+  const purchasesPaid = reportTotal(purchases,'paid');
+  const expensesTotal = reportTotal(expenses,'amount');
+
+  const customerDebt =
+    reportTotal(allCustomers,'opening_balance') +
+    allSales.reduce((sum,r)=>{
+      return sum + Math.max(
+        0,
+        reportNumber(r.total) - reportNumber(r.paid)
+      );
+    },0);
+
+  const supplierDebt =
+    reportTotal(allSuppliers,'opening_balance') +
+    allPurchases.reduce((sum,r)=>{
+      return sum + Math.max(
+        0,
+        reportNumber(r.total) - reportNumber(r.paid)
+      );
+    },0);
+
+  const stockValue = allProducts.reduce((sum,p)=>{
+    return sum +
+      reportNumber(p.quantity) *
+      reportNumber(p.purchase_price);
+  },0);
+
+  const approximateResult =
+    salesTotal - purchasesTotal - expensesTotal;
+
+  reportSet('rSales',salesTotal);
+  reportSet('rPurchases',purchasesTotal);
+  reportSet('rExpenses',expensesTotal);
+  reportSet('rResult',approximateResult);
+  reportSet('rReceived',salesPaid);
+  reportSet('rPaid',purchasesPaid + expensesTotal);
+  reportSet('rCustomerDebt',customerDebt);
+  reportSet('rSupplierDebt',supplierDebt);
+  reportSet('rStock',stockValue);
+
+  const details = [
+    {name:'المبيعات',count:sales.length,total:salesTotal},
+    {name:'المشتريات',count:purchases.length,total:purchasesTotal},
+    {name:'المصروفات',count:expenses.length,total:expensesTotal}
+  ];
+
+  $('reportDetails').innerHTML = details.map(item=>`
+    <tr>
+      <td>${esc(item.name)}</td>
+      <td>${item.count}</td>
+      <td>${money(item.total)}</td>
+    </tr>
+  `).join('');
+
+  $('reportDetails').innerHTML += `
+    <tr>
+      <td><b>الإجمالي التقريبي</b></td>
+      <td>${sales.length + purchases.length + expenses.length}</td>
+      <td><b>${money(salesTotal + purchasesTotal + expensesTotal)}</b></td>
+    </tr>
+  `;
+}
+
+$('runReports').onclick = renderReports;
+
+$('refresh').onclick = async function(){
+  const button = $('refresh');
+  button.disabled = true;
+  button.textContent = 'جارٍ تحديث البيانات...';
+
+  try{
+    await refreshAll();
+    renderReports();
+    toast('تم تحديث بيانات التقارير');
+  }catch(error){
+    toast('تعذر تحديث التقارير: ' + error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = 'تحديث البيانات';
+  }
+};
+
+/* END ODAY ACCOUNTING REPORTS */
 </script>
 </body>
 </html>
