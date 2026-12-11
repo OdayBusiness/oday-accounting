@@ -296,6 +296,22 @@
  </div>
 </div>
 
+<div class="modal-back" id="journalDetailsModal">
+ <div class="modal" style="width:min(900px,100%)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h3 style="margin:0">تفاصيل القيد المحاسبي</h3>
+   <button type="button" class="secondary" id="closeJournalDetails">إغلاق</button>
+  </div>
+  <div id="journalDetailsContent" style="margin-top:16px">
+   <div class="empty">اختر قيداً لعرض تفاصيله</div>
+  </div>
+  <div class="modal-actions">
+   <button type="button" class="secondary" id="closeJournalDetailsBottom">إغلاق</button>
+   <button type="button" class="primary" id="printJournalDetails">طباعة القيد</button>
+  </div>
+ </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  
@@ -859,16 +875,19 @@ async function removeJournalEntry(id){
 }
 window.removeJournalEntry=removeJournalEntry;
 
+
 async function loadJournalEntries(){
  const {data,error}=await db.from('journal_entries')
   .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
   .eq('organization_id',orgId)
   .order('entry_date',{ascending:false});
+
  if(error){
   console.error(error);
   $('rows-journal').innerHTML=`<tr><td colspan="7" class="empty">${esc(error.message)}</td></tr>`;
   return;
  }
+
  const rows=data||[];
  $('rows-journal').innerHTML=rows.length?rows.map(r=>`
   <tr>
@@ -878,9 +897,94 @@ async function loadJournalEntries(){
    <td>${money(r.total_debit)}</td>
    <td>${money(r.total_credit)}</td>
    <td>${r.status==='posted'?'مرحّل':'مسودة'}</td>
-   <td><button class="danger" onclick="removeJournalEntry('${r.id}')">حذف</button></td>
+   <td>
+    <button class="secondary" onclick="showJournalDetails('${r.id}')">تفاصيل</button>
+    <button class="danger" onclick="removeJournalEntry('${r.id}')">حذف</button>
+   </td>
   </tr>`).join(''):'<tr><td colspan="7" class="empty">لا توجد قيود يومية محفوظة</td></tr>';
 }
+
+async function showJournalDetails(id){
+ const box=$('journalDetailsContent');
+ box.innerHTML='<div class="empty">جارٍ تحميل تفاصيل القيد...</div>';
+ $('journalDetailsModal').classList.add('open');
+
+ try{
+  const {data:entry,error:entryError}=await db.from('journal_entries')
+   .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
+   .eq('id',id)
+   .eq('organization_id',orgId)
+   .single();
+
+  if(entryError)throw entryError;
+
+  const {data:lines,error:linesError}=await db.from('journal_entry_lines')
+   .select('account_id,description,debit,credit')
+   .eq('journal_entry_id',id)
+   .eq('organization_id',orgId);
+
+  if(linesError)throw linesError;
+
+  const accounts=cache.accounts||[];
+  box.innerHTML=`
+   <div id="journalPrintArea" dir="rtl">
+    <h3>ODAY ACCOUNTING</h3>
+    <h4>سند قيد يومي</h4>
+    <p>رقم القيد: ${esc(entry.entry_number||'')}</p>
+    <p>التاريخ: ${cell(entry.entry_date)}</p>
+    <p>البيان: ${esc(entry.description||'')}</p>
+    <table style="width:100%;border-collapse:collapse">
+     <thead><tr>
+      <th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th>
+     </tr></thead>
+     <tbody>
+      ${(lines||[]).map(l=>{
+       const a=accounts.find(x=>x.id===l.account_id);
+       return `<tr>
+        <td>${esc(a?(a.code+' - '+a.name):'حساب غير معروف')}</td>
+        <td>${esc(l.description||'')}</td>
+        <td>${money(l.debit)}</td>
+        <td>${money(l.credit)}</td>
+       </tr>`;
+      }).join('')}
+     </tbody>
+     <tfoot><tr>
+      <th colspan="2">الإجمالي</th>
+      <th>${money(entry.total_debit)}</th>
+      <th>${money(entry.total_credit)}</th>
+     </tr></tfoot>
+    </table>
+    <p>الحالة: ${entry.status==='posted'?'مرحّل':'مسودة'}</p>
+   </div>`;
+ }catch(e){
+  box.innerHTML=`<div class="empty">تعذر تحميل تفاصيل القيد: ${esc(e.message)}</div>`;
+ }
+}
+
+window.showJournalDetails=showJournalDetails;
+
+function printJournalDetails(){
+ const area=$('journalPrintArea');
+ if(!area){toast('افتح تفاصيل القيد أولاً');return}
+ const w=window.open('','_blank');
+ if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return}
+ w.document.write(`
+  <html dir="rtl"><head><meta charset="UTF-8">
+  <title>طباعة القيد</title>
+  <style>
+   body{font-family:Arial;padding:25px;direction:rtl}
+   table{width:100%;border-collapse:collapse;margin-top:20px}
+   th,td{border:1px solid #777;padding:10px;text-align:right}
+   th{background:#eee}
+  </style></head><body>${area.innerHTML}</body></html>`);
+ w.document.close();
+ w.focus();
+ w.print();
+}
+
+$('printJournalDetails').onclick=printJournalDetails;
+$('closeJournalDetails').onclick=()=>$('journalDetailsModal').classList.remove('open');
+$('closeJournalDetailsBottom').onclick=()=>$('journalDetailsModal').classList.remove('open');
 
 document.querySelectorAll('[data-search]').forEach(inp=>inp.oninput=()=>{
  const t=inp.dataset.search,q=inp.value.toLowerCase();
