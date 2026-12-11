@@ -1133,6 +1133,277 @@ $('refresh').onclick = async function(){
 };
 
 /* END ODAY ACCOUNTING REPORTS */
+ /* ================= ACCOUNT STATEMENT ================= */
+
+(function initAccountStatement() {
+  const reportPage = document.getElementById('reports');
+  if (!reportPage || document.getElementById('statementPanel')) return;
+
+  const panel = document.createElement('div');
+  panel.id = 'statementPanel';
+  panel.className = 'panel';
+  panel.style.cssText = 'margin-top:24px;padding:20px;';
+
+  panel.innerHTML = `
+    <h2 style="margin-bottom:18px">كشف الحساب</h2>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+      <div>
+        <label>الحساب</label>
+        <select id="statementAccount" class="field" style="width:100%">
+          <option value="">اختر الحساب</option>
+        </select>
+      </div>
+      <div>
+        <label>من تاريخ</label>
+        <input id="statementFrom" type="date" class="field" style="width:100%">
+      </div>
+      <div>
+        <label>إلى تاريخ</label>
+        <input id="statementTo" type="date" class="field" style="width:100%">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+      <button id="runStatement" class="btn btn-primary">عرض الكشف</button>
+      <button id="printStatement" class="btn" style="background:#12b886;color:white">طباعة الكشف</button>
+    </div>
+
+    <div id="statementResult">
+      <p style="text-align:center;padding:25px;color:#888">اختر حسابًا ثم اضغط عرض الكشف</p>
+    </div>
+  `;
+
+  reportPage.appendChild(panel);
+
+  const accountSelect = document.getElementById('statementAccount');
+  const money = n => Number(n || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  function fillAccounts() {
+    const accounts = cache.accounts || [];
+    const oldValue = accountSelect.value;
+
+    accountSelect.innerHTML =
+      '<option value="">اختر الحساب</option>' +
+      accounts
+        .filter(a => a.is_active !== false)
+        .map(a => `<option value="${a.id}">${escapeHTML(String(a.code || ''))} - ${escapeHTML(String(a.name || ''))}</option>`)
+        .join('');
+
+    if (oldValue) accountSelect.value = oldValue;
+  }
+
+  function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[c]);
+  }
+
+  async function runStatement() {
+    const accountId = accountSelect.value;
+    if (!accountId) {
+      toast('اختر الحساب أولاً');
+      return;
+    }
+
+    const from = document.getElementById('statementFrom').value;
+    const to = document.getElementById('statementTo').value;
+
+    if (from && to && from > to) {
+      toast('تاريخ البداية أكبر من تاريخ النهاية');
+      return;
+    }
+
+    const result = document.getElementById('statementResult');
+    result.innerHTML = '<p style="text-align:center;padding:20px">جاري تحميل كشف الحساب...</p>';
+
+    try {
+      const [entriesResponse, linesResponse] = await Promise.all([
+        db.from('journal_entries')
+          .select('id,entry_number,entry_date,description,status')
+          .eq('organization_id', orgId),
+
+        db.from('journal_entry_lines')
+          .select('account_id,description,debit,credit,journal_entry_id')
+          .eq('organization_id', orgId)
+          .eq('account_id', accountId)
+      ]);
+
+      if (entriesResponse.error) throw entriesResponse.error;
+      if (linesResponse.error) throw linesResponse.error;
+
+      const entries = entriesResponse.data || [];
+      const lines = linesResponse.data || [];
+
+      const entryMap = new Map(entries.map(e => [String(e.id), e]));
+      const account = (cache.accounts || []).find(a => String(a.id) === String(accountId));
+
+      if (!account) throw new Error('الحساب غير موجود');
+
+      const isDebit = ['asset', 'expense'].includes(String(account.account_type || '').toLowerCase());
+
+      const rows = lines.map(line => {
+        const entry = entryMap.get(String(line.journal_entry_id));
+        return entry ? { ...line, entry } : null;
+      }).filter(row =>
+        row &&
+        row.entry.status === 'posted' &&
+        (!from || row.entry.entry_date >= from) &&
+        (!to || row.entry.entry_date <= to)
+      ).sort((a, b) =>
+        String(a.entry.entry_date).localeCompare(String(b.entry.entry_date)) ||
+        String(a.entry.entry_number || '').localeCompare(String(b.entry.entry_number || ''))
+      );
+
+      const openingRows = lines.map(line => {
+        const entry = entryMap.get(String(line.journal_entry_id));
+        return entry ? { ...line, entry } : null;
+      }).filter(row =>
+        row &&
+        row.entry.status === 'posted' &&
+        from &&
+        row.entry.entry_date < from
+      );
+
+      let opening = openingRows.reduce((sum, row) => {
+        const debit = Number(row.debit || 0);
+        const credit = Number(row.credit || 0);
+        return sum + (isDebit ? debit - credit : credit - debit);
+      }, 0);
+
+      let balance = opening;
+
+      const totalDebit = rows.reduce((s, r) => s + Number(r.debit || 0), 0);
+      const totalCredit = rows.reduce((s, r) => s + Number(r.credit || 0), 0);
+
+      const body = rows.map(row => {
+        const debit = Number(row.debit || 0);
+        const credit = Number(row.credit || 0);
+        balance += isDebit ? debit - credit : credit - debit;
+
+        return `
+          <tr>
+            <td>${escapeHTML(String(row.entry.entry_date || ''))}</td>
+            <td>${escapeHTML(String(row.entry.entry_number || ''))}</td>
+            <td>${escapeHTML(String(row.description || row.entry.description || ''))}</td>
+            <td>${money(debit)}</td>
+            <td>${money(credit)}</td>
+            <td>${money(Math.abs(balance))} ${balance < 0 ? (isDebit ? 'دائن' : 'مدين') : (isDebit ? 'مدين' : 'دائن')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const side = value => value < 0
+        ? (isDebit ? 'دائن' : 'مدين')
+        : (isDebit ? 'مدين' : 'دائن');
+
+      result.innerHTML = `
+        <div id="statementPrintable">
+          <h3 style="margin-bottom:6px">${escapeHTML(String(account.name))}</h3>
+          <p style="color:#888;margin-bottom:16px">كشف حساب من ${from || 'البداية'} إلى ${to || 'اليوم'}</p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px">
+            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
+              <small>الرصيد الافتتاحي</small>
+              <h3>${money(Math.abs(opening))} ${side(opening)}</h3>
+            </div>
+            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
+              <small>إجمالي المدين</small>
+              <h3>${money(totalDebit)}</h3>
+            </div>
+            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
+              <small>إجمالي الدائن</small>
+              <h3>${money(totalCredit)}</h3>
+            </div>
+            <div style="padding:12px;background:#e8f8f1;border-radius:10px">
+              <small>الرصيد الختامي</small>
+              <h3>${money(Math.abs(balance))} ${side(balance)}</h3>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;min-width:650px">
+              <thead>
+                <tr style="background:#101a32;color:white">
+                  <th style="padding:10px">التاريخ</th>
+                  <th style="padding:10px">رقم القيد</th>
+                  <th style="padding:10px">البيان</th>
+                  <th style="padding:10px">مدين</th>
+                  <th style="padding:10px">دائن</th>
+                  <th style="padding:10px">الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${body || '<tr><td colspan="6" style="text-align:center;padding:20px">لا توجد حركات خلال الفترة المحددة</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      toast('تم إعداد كشف الحساب');
+    } catch (error) {
+      console.error('Statement error:', error);
+      result.innerHTML = '<p style="color:#c0392b;padding:15px">تعذر تحميل كشف الحساب: ' +
+        escapeHTML(String(error.message || error)) + '</p>';
+      toast('حدث خطأ أثناء تحميل كشف الحساب');
+    }
+  }
+
+  document.getElementById('runStatement').addEventListener('click', runStatement);
+
+  document.getElementById('printStatement').addEventListener('click', () => {
+    const printable = document.getElementById('statementPrintable');
+    if (!printable) {
+      toast('اعرض كشف الحساب أولاً');
+      return;
+    }
+
+    const win = window.open('', '_blank');
+    if (!win) {
+      toast('اسمح بفتح النوافذ للطباعة');
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>كشف الحساب</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:25px;color:#222}
+          table{width:100%;border-collapse:collapse}
+          th,td{border:1px solid #ddd;padding:9px;text-align:right}
+          th{background:#101a32;color:white}
+          @media print{body{padding:0}}
+        </style>
+      </head>
+      <body>${printable.innerHTML}</body>
+      </html>
+    `);
+    win.document.close();
+    win.focus();
+    win.print();
+  });
+
+  fillAccounts();
+
+  const oldRefreshAll = refreshAll;
+  refreshAll = async function(...args) {
+    const response = await oldRefreshAll.apply(this, args);
+    fillAccounts();
+    return response;
+  };
+})();
+
+/* ================= END ACCOUNT STATEMENT ================= */
 </script>
-</body>
-</html>
+>
