@@ -1405,6 +1405,277 @@ $('refresh').onclick = async function(){
 })();
 
 /* ================= END ACCOUNT STATEMENT ================= */
+ 
+/* ================= TRIAL BALANCE ================= */
+(function () {
+  const reports = document.getElementById('reports');
+  if (!reports || document.getElementById('trialBalancePanel')) return;
+
+  const panel = document.createElement('section');
+  panel.id = 'trialBalancePanel';
+  panel.style.cssText = `
+    margin-top:24px;padding:22px;background:#fff;
+    border:1px solid #e5eaf0;border-radius:14px;
+    direction:rtl;color:#17233d;
+  `;
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+      <div>
+        <h2 style="margin:0 0 6px;font-size:21px">ميزان المراجعة</h2>
+        <div style="color:#718096;font-size:13px">أرصدة الحسابات وحركة المدين والدائن</div>
+      </div>
+      <button id="tbPrint" type="button" style="background:#101a32;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">طباعة الميزان</button>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
+      <label style="display:grid;gap:6px;font-size:13px">من تاريخ
+        <input id="tbFrom" type="date" style="padding:10px;border:1px solid #d8dee8;border-radius:8px">
+      </label>
+      <label style="display:grid;gap:6px;font-size:13px">إلى تاريخ
+        <input id="tbTo" type="date" value="${today}" style="padding:10px;border:1px solid #d8dee8;border-radius:8px">
+      </label>
+      <button id="tbRun" type="button" style="background:#12b886;color:white;border:0;padding:11px 22px;border-radius:8px;cursor:pointer">عرض الميزان</button>
+    </div>
+
+    <div id="tbMessage" style="color:#718096;padding:12px 0">اختر الفترة واضغط عرض الميزان.</div>
+    <div id="tbResults"></div>
+  `;
+
+  reports.appendChild(panel);
+
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+
+  const money = value => Number(value || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const run = async () => {
+    const from = panel.querySelector('#tbFrom').value;
+    const to = panel.querySelector('#tbTo').value || today;
+    const message = panel.querySelector('#tbMessage');
+    const results = panel.querySelector('#tbResults');
+
+    if (from && from > to) {
+      message.textContent = 'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';
+      results.innerHTML = '';
+      return;
+    }
+
+    message.textContent = 'جاري تجهيز ميزان المراجعة...';
+    results.innerHTML = '';
+
+    try {
+      if (!window.db || !window.orgId) {
+        throw new Error('تعذر الوصول إلى اتصال قاعدة البيانات أو المؤسسة.');
+      }
+
+      const { data: entries, error: entriesError } = await db
+        .from('journal_entries')
+        .select('id,entry_date,status')
+        .eq('organization_id', orgId)
+        .eq('status', 'posted')
+        .lte('entry_date', to);
+
+      if (entriesError) throw entriesError;
+
+      const entryRows = entries || [];
+      const entryIds = entryRows.map(e => e.id);
+
+      if (!entryIds.length) {
+        message.textContent = 'لا توجد قيود مرحلة حتى تاريخ النهاية المحدد.';
+        return;
+      }
+
+      const { data: lines, error: linesError } = await db
+        .from('journal_entry_lines')
+        .select('journal_entry_id,account_id,debit,credit')
+        .eq('organization_id', orgId)
+        .in('journal_entry_id', entryIds);
+
+      if (linesError) throw linesError;
+
+      const entryDates = new Map(entryRows.map(e => [e.id, e.entry_date]));
+      const accounts = Array.isArray(cache?.accounts) ? cache.accounts : [];
+      const totals = new Map();
+
+      for (const line of (lines || [])) {
+        const accountId = line.account_id;
+        const date = entryDates.get(line.journal_entry_id);
+        if (!date) continue;
+
+        if (!totals.has(accountId)) {
+          totals.set(accountId, {
+            periodDebit: 0,
+            periodCredit: 0,
+            balanceDebit: 0,
+            balanceCredit: 0
+          });
+        }
+
+        const item = totals.get(accountId);
+        const debit = Number(line.debit || 0);
+        const credit = Number(line.credit || 0);
+
+        if (!from || date >= from) {
+          item.periodDebit += debit;
+          item.periodCredit += credit;
+        }
+
+        item.balanceDebit += debit;
+        item.balanceCredit += credit;
+      }
+
+      const rows = [];
+
+      for (const account of accounts) {
+        const item = totals.get(account.id);
+        if (!item) continue;
+
+        const net = item.balanceDebit - item.balanceCredit;
+        const balanceDebit = Math.max(net, 0);
+        const balanceCredit = Math.max(-net, 0);
+
+        if (
+          item.periodDebit === 0 &&
+          item.periodCredit === 0 &&
+          balanceDebit === 0 &&
+          balanceCredit === 0
+        ) continue;
+
+        rows.push({
+          code: account.code || '',
+          name: account.name || 'حساب بدون اسم',
+          periodDebit: item.periodDebit,
+          periodCredit: item.periodCredit,
+          balanceDebit,
+          balanceCredit
+        });
+      }
+
+      rows.sort((a, b) =>
+        String(a.code).localeCompare(String(b.code), 'en', { numeric: true })
+      );
+
+      const sum = key => rows.reduce((total, row) => total + row[key], 0);
+
+      const totalPeriodDebit = sum('periodDebit');
+      const totalPeriodCredit = sum('periodCredit');
+      const totalBalanceDebit = sum('balanceDebit');
+      const totalBalanceCredit = sum('balanceCredit');
+      const difference = Math.abs(totalBalanceDebit - totalBalanceCredit);
+
+      const periodText = `من ${from || 'البداية'} إلى ${to}`;
+
+      message.textContent = `ميزان المراجعة: ${periodText}`;
+
+      results.innerHTML = `
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:720px;font-size:13px">
+            <thead>
+              <tr style="background:#101a32;color:white">
+                <th style="padding:12px;text-align:right">رقم الحساب</th>
+                <th style="padding:12px;text-align:right">اسم الحساب</th>
+                <th style="padding:12px">مدين الفترة</th>
+                <th style="padding:12px">دائن الفترة</th>
+                <th style="padding:12px">رصيد مدين</th>
+                <th style="padding:12px">رصيد دائن</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(row => `
+                <tr style="border-bottom:1px solid #e8edf3">
+                  <td style="padding:11px">${esc(row.code)}</td>
+                  <td style="padding:11px">${esc(row.name)}</td>
+                  <td style="padding:11px;text-align:center">${money(row.periodDebit)}</td>
+                  <td style="padding:11px;text-align:center">${money(row.periodCredit)}</td>
+                  <td style="padding:11px;text-align:center">${money(row.balanceDebit)}</td>
+                  <td style="padding:11px;text-align:center">${money(row.balanceCredit)}</td>
+                </tr>
+              `).join('')}
+              <tr style="background:#edf7f3;font-weight:bold">
+                <td colspan="2" style="padding:13px">الإجمالي</td>
+                <td style="padding:13px;text-align:center">${money(totalPeriodDebit)}</td>
+                <td style="padding:13px;text-align:center">${money(totalPeriodCredit)}</td>
+                <td style="padding:13px;text-align:center">${money(totalBalanceDebit)}</td>
+                <td style="padding:13px;text-align:center">${money(totalBalanceCredit)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;background:#f5f8fb;border-radius:10px">
+          <strong>نتيجة الميزان:</strong>
+          ${
+            difference < 0.005
+              ? '<span style="color:#0b9b69;font-weight:bold"> متوازن ✓</span>'
+              : `<span style="color:#d97706;font-weight:bold"> غير متوازن — الفرق ${money(difference)}</span>`
+          }
+          <div style="font-size:12px;color:#718096;margin-top:7px">
+            الأرصدة محسوبة من جميع القيود المرحلة حتى تاريخ النهاية، وحركة الفترة حسب تاريخ البداية والنهاية.
+          </div>
+        </div>
+      `;
+
+      panel.dataset.printTitle = periodText;
+      panel.dataset.printTable = results.innerHTML;
+
+    } catch (error) {
+      console.error('Trial balance error:', error);
+      message.textContent = 'حدث خطأ أثناء تحميل الميزان: ' + (error.message || 'خطأ غير معروف');
+    }
+  };
+
+  panel.querySelector('#tbRun').addEventListener('click', run);
+
+  panel.querySelector('#tbPrint').addEventListener('click', () => {
+    const table = panel.dataset.printTable;
+    if (!table) {
+      panel.querySelector('#tbMessage').textContent = 'اعرض الميزان أولاً قبل الطباعة.';
+      return;
+    }
+
+    const win = window.open('', '_blank');
+    if (!win) {
+      panel.querySelector('#tbMessage').textContent = 'اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.';
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>ميزان المراجعة - ODAY ACCOUNTING</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:25px;direction:rtl;color:#17233d}
+          h2{text-align:center}
+          table{width:100%;border-collapse:collapse;min-width:0!important}
+          th,td{border:1px solid #ddd;padding:9px;text-align:center}
+          th{background:#101a32!important;color:white!important}
+          @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+        </style>
+      </head>
+      <body>
+        <h2>ODAY ACCOUNTING</h2>
+        <h3 style="text-align:center">ميزان المراجعة</h3>
+        <p style="text-align:center">${esc(panel.dataset.printTitle)}</p>
+        ${table}
+        <script>window.onload=function(){window.print()}<\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  });
+
+})();
+/* ================= END TRIAL BALANCE ================= */
+
 </script>
  </body>
 </html>
