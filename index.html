@@ -1471,9 +1471,9 @@ $('refresh').onclick = async function(){
     results.innerHTML = '';
 
     try {
-      if (!window.db || !window.orgId) {
-        throw new Error('تعذر الوصول إلى اتصال قاعدة البيانات أو المؤسسة.');
-      }
+      if (typeof db === 'undefined' || typeof orgId === 'undefined') {
+  throw new Error('تعذر الوصول إلى اتصال قاعدة البيانات أو المؤسسة.');
+}
 
       const { data: entries, error: entriesError } = await db
         .from('journal_entries')
