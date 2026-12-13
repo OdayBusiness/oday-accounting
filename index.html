@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -139,7 +138,6 @@
 
 <section class="page" id="journal">
  <div class="section-head"><div><h3>القيود اليومية</h3><p>قيود محاسبية مزدوجة: مدين ودائن</p></div><button class="primary" id="addJournal">＋ إنشاء قيد يومي</button></div>
-
  <div class="panel"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المرجع</th><th>إجمالي المدين</th><th>إجمالي الدائن</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="rows-journal"></tbody></table></div></div>
 </section>
 
@@ -156,74 +154,30 @@
     </div>
     <button class="secondary" id="refresh">تحديث البيانات</button>
   </div>
-
   <div class="panel">
     <div class="form-grid">
-      <div>
-        <label>من تاريخ</label>
-        <input type="date" id="reportFrom">
-      </div>
-      <div>
-        <label>إلى تاريخ</label>
-        <input type="date" id="reportTo">
-      </div>
+      <div><label>من تاريخ</label><input type="date" id="reportFrom"></div>
+      <div><label>إلى تاريخ</label><input type="date" id="reportTo"></div>
     </div>
     <button class="primary" id="runReports">عرض التقرير</button>
   </div>
-
   <div class="stats-grid">
-    <div class="stat-card">
-      <span>إجمالي المبيعات</span>
-      <strong id="rSales">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>إجمالي المشتريات</span>
-      <strong id="rPurchases">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>إجمالي المصروفات</span>
-      <strong id="rExpenses">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>المؤشر التقريبي</span>
-      <strong id="rResult">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>المبالغ المقبوضة</span>
-      <strong id="rReceived">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>المبالغ المدفوعة</span>
-      <strong id="rPaid">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>ديون العملاء</span>
-      <strong id="rCustomerDebt">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>ديون الموردين</span>
-      <strong id="rSupplierDebt">0.00</strong>
-    </div>
-    <div class="stat-card">
-      <span>قيمة المخزون بالتكلفة</span>
-      <strong id="rStock">0.00</strong>
-    </div>
+    <div class="stat-card"><span>إجمالي المبيعات</span><strong id="rSales">0.00</strong></div>
+    <div class="stat-card"><span>إجمالي المشتريات</span><strong id="rPurchases">0.00</strong></div>
+    <div class="stat-card"><span>إجمالي المصروفات</span><strong id="rExpenses">0.00</strong></div>
+    <div class="stat-card"><span>المؤشر التقريبي</span><strong id="rResult">0.00</strong></div>
+    <div class="stat-card"><span>المبالغ المقبوضة</span><strong id="rReceived">0.00</strong></div>
+    <div class="stat-card"><span>المبالغ المدفوعة</span><strong id="rPaid">0.00</strong></div>
+    <div class="stat-card"><span>ديون العملاء</span><strong id="rCustomerDebt">0.00</strong></div>
+    <div class="stat-card"><span>ديون الموردين</span><strong id="rSupplierDebt">0.00</strong></div>
+    <div class="stat-card"><span>قيمة المخزون بالتكلفة</span><strong id="rStock">0.00</strong></div>
   </div>
-
   <div class="panel">
     <h3>تفاصيل التقرير</h3>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>البيان</th>
-            <th>العدد</th>
-            <th>الإجمالي</th>
-          </tr>
-        </thead>
-        <tbody id="reportDetails">
-          <tr><td colspan="3">اضغط عرض التقرير</td></tr>
-        </tbody>
+        <thead><tr><th>البيان</th><th>العدد</th><th>الإجمالي</th></tr></thead>
+        <tbody id="reportDetails"><tr><td colspan="3">اضغط عرض التقرير</td></tr></tbody>
       </table>
     </div>
     <p class="muted">ملاحظة: المؤشر التقريبي = المبيعات − المشتريات − المصروفات، وليس صافي ربح محاسبي نهائي. قيمة المخزون محسوبة حسب كميات وأسعار الشراء المسجلة.</p>
@@ -242,30 +196,26 @@
 
 <div class="modal-back" id="invoiceModal">
  <div class="modal" style="width:min(980px,100%)">
-  <h3 id="invoiceTitle">فاتورة</h3>
+    <h3 id="invoiceTitle">فاتورة</h3>
   <div class="notice" id="invoiceNotice">أضف الأصناف والكميات والأسعار ثم احفظ الفاتورة.</div>
   <form id="invoiceForm">
    <div class="form-grid">
     <div class="field"><label>التاريخ</label><input type="date" id="invDate" required></div>
     <div class="field"><label>رقم الفاتورة</label><input id="invNumber" required></div>
-    on><option>آجل</option><option>تحويل</option></select></div>
-   
-<div class="field" id="invPartyWrap">
-  <label id="invPartyLabel">العميل / المورد</label>
-  <select id="invParty"></select>
-</div>
-
-<div class="field">
-  <label>طريقة الدفع</label>
-  <select id="invPayment">
-    <option value="cash">نقدي</option>
-    <option value="visa">فيزا</option>
-    <option value="credit">آجل</option>
-    <option value="bank">تحويل</option>
-  </select>
-</div>
-
-
+    <div class="field" id="invPartyWrap">
+     <label id="invPartyLabel">العميل / المورد</label>
+     <select id="invParty"></select>
+    </div>
+    <div class="field">
+     <label>طريقة الدفع</label>
+     <select id="invPayment">
+      <option value="cash">نقدي</option>
+      <option value="visa">فيزا</option>
+      <option value="credit">آجل</option>
+      <option value="bank">تحويل</option>
+     </select>
+    </div>
+   </div>
    <div class="line-actions" style="justify-content:space-between;margin-top:16px"><b>بنود الفاتورة</b><button type="button" class="secondary" id="addInvoiceLine">＋ إضافة صنف</button></div>
    <div class="table-wrap"><table class="journal-lines"><thead><tr><th>الصنف</th><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>الإجمالي</th><th></th></tr></thead><tbody id="invoiceLines"></tbody></table></div>
    <div class="form-grid" style="margin-top:12px">
@@ -329,7 +279,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- 
+
 <script>
 const SUPABASE_URL='https://woydpbcrlgdhylkmzjfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_Cxl709G15pDn8wDlOwtxbw_Bv0NC_O0';
@@ -518,8 +468,7 @@ async function removeInvoiceRow(type,id){
  }
 }
 window.removeInvoiceRow=removeInvoiceRow;
-
-async function editRow(type,id){
+ async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
  if(!record)return;
  if(type==='sales'||type==='purchases'){toast('تعديل الفاتورة وبنودها يحتاج محرر الفاتورة؛ لن نغيّر رأس الفاتورة وحده حتى لا يختل المخزون.');return}
@@ -799,8 +748,7 @@ function getJournalLines(){
   credit:Number(tr.querySelector('.j-credit').value||0)
  }));
 }
-
-function updateJournalTotals(){
+ function updateJournalTotals(){
  const lines=getJournalLines();
  const debit=lines.reduce((s,l)=>s+l.debit,0);
  const credit=lines.reduce((s,l)=>s+l.credit,0);
@@ -890,7 +838,6 @@ async function removeJournalEntry(id){
 }
 window.removeJournalEntry=removeJournalEntry;
 
-
 async function loadJournalEntries(){
  const {data,error}=await db.from('journal_entries')
   .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
@@ -949,9 +896,7 @@ async function showJournalDetails(id){
     <p>التاريخ: ${cell(entry.entry_date)}</p>
     <p>البيان: ${esc(entry.description||'')}</p>
     <table style="width:100%;border-collapse:collapse">
-     <thead><tr>
-      <th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th>
-     </tr></thead>
+     <thead><tr><th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead>
      <tbody>
       ${(lines||[]).map(l=>{
        const a=accounts.find(x=>x.id===l.account_id);
@@ -975,7 +920,6 @@ async function showJournalDetails(id){
   box.innerHTML=`<div class="empty">تعذر تحميل تفاصيل القيد: ${esc(e.message)}</div>`;
  }
 }
-
 window.showJournalDetails=showJournalDetails;
 
 function printJournalDetails(){
@@ -1009,1000 +953,491 @@ document.querySelectorAll('[data-search]').forEach(inp=>inp.oninput=()=>{
  if(!el)return;
  const temp=cache[t];cache[t]=filtered;renderRows(t);cache[t]=temp;
 });
-/* ODAY ACCOUNTING - FIXED REPORTS */
 
-function reportNumber(value){
-  return Number(value || 0);
+/* التقارير */
+function reportNumber(value){return Number(value||0)}
+function reportDateInRange(row,field,from,to){
+ const date=String(row[field]||'').slice(0,10);
+ if(!date)return false;
+ return (!from||date>=from)&&(!to||date<=to);
 }
-
-function reportDateInRange(row, field, from, to){
-  const date = String(row[field] || '').slice(0,10);
-  if(!date) return false;
-  return (!from || date >= from) && (!to || date <= to);
+function reportTotal(rows,field){
+ return (rows||[]).reduce((sum,row)=>sum+reportNumber(row[field]),0);
 }
-
-function reportTotal(rows, field){
-  return (rows || []).reduce((sum,row)=>{
-    return sum + reportNumber(row[field]);
-  },0);
-}
-
 function reportSet(id,value){
-  const el = document.getElementById(id);
-  if(el) el.textContent = money(value);
+ const el=$(id);
+ if(el)el.textContent=money(value);
 }
-
+ 
 function renderReports(){
-  if(!orgId) return;
+ if(!orgId)return;
 
-  const from = $('reportFrom')?.value || '';
-  const to = $('reportTo')?.value || '';
+ const from=$('reportFrom')?.value||'';
+ const to=$('reportTo')?.value||'';
 
-  if(from && to && from > to){
-    toast('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
-    return;
-  }
+ if(from&&to&&from>to){
+  toast('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
+  return;
+ }
 
-  const allSales = cache.sales || [];
-  const allPurchases = cache.purchases || [];
-  const allExpenses = cache.expenses || [];
-  const allCustomers = cache.customers || [];
-  const allSuppliers = cache.suppliers || [];
-  const allProducts = cache.products || [];
+ const allSales=cache.sales||[];
+ const allPurchases=cache.purchases||[];
+ const allExpenses=cache.expenses||[];
+ const allCustomers=cache.customers||[];
+ const allSuppliers=cache.suppliers||[];
+ const allProducts=cache.products||[];
 
-  const sales = allSales.filter(r =>
-    reportDateInRange(r,'invoice_date',from,to)
-  );
+ const sales=allSales.filter(r=>reportDateInRange(r,'invoice_date',from,to));
+ const purchases=allPurchases.filter(r=>reportDateInRange(r,'invoice_date',from,to));
+ const expenses=allExpenses.filter(r=>reportDateInRange(r,'expense_date',from,to));
 
-  const purchases = allPurchases.filter(r =>
-    reportDateInRange(r,'invoice_date',from,to)
-  );
+ const salesTotal=reportTotal(sales,'total');
+ const salesPaid=reportTotal(sales,'paid');
+ const purchasesTotal=reportTotal(purchases,'total');
+ const purchasesPaid=reportTotal(purchases,'paid');
+ const expensesTotal=reportTotal(expenses,'amount');
 
-  const expenses = allExpenses.filter(r =>
-    reportDateInRange(r,'expense_date',from,to)
-  );
+ const customerDebt=
+  reportTotal(allCustomers,'opening_balance')+
+  allSales.reduce((sum,r)=>sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0);
 
-  const salesTotal = reportTotal(sales,'total');
-  const salesPaid = reportTotal(sales,'paid');
-  const purchasesTotal = reportTotal(purchases,'total');
-  const purchasesPaid = reportTotal(purchases,'paid');
-  const expensesTotal = reportTotal(expenses,'amount');
+ const supplierDebt=
+  reportTotal(allSuppliers,'opening_balance')+
+  allPurchases.reduce((sum,r)=>sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0);
 
-  const customerDebt =
-    reportTotal(allCustomers,'opening_balance') +
-    allSales.reduce((sum,r)=>{
-      return sum + Math.max(
-        0,
-        reportNumber(r.total) - reportNumber(r.paid)
-      );
-    },0);
+ const stockValue=allProducts.reduce((sum,p)=>
+  sum+reportNumber(p.quantity)*reportNumber(p.purchase_price),0);
 
-  const supplierDebt =
-    reportTotal(allSuppliers,'opening_balance') +
-    allPurchases.reduce((sum,r)=>{
-      return sum + Math.max(
-        0,
-        reportNumber(r.total) - reportNumber(r.paid)
-      );
-    },0);
+ const approximateResult=salesTotal-purchasesTotal-expensesTotal;
 
-  const stockValue = allProducts.reduce((sum,p)=>{
-    return sum +
-      reportNumber(p.quantity) *
-      reportNumber(p.purchase_price);
-  },0);
+ reportSet('rSales',salesTotal);
+ reportSet('rPurchases',purchasesTotal);
+ reportSet('rExpenses',expensesTotal);
 
-  const approximateResult =
-    salesTotal - purchasesTotal - expensesTotal;
+ reportSet('rResult',approximateResult);
+reportSet('rReceived',salesPaid);
+reportSet('rPaid',purchasesPaid+expensesTotal);
+reportSet('rCustomerDebt',customerDebt);
+reportSet('rSupplierDebt',supplierDebt);
+reportSet('rStock',stockValue);
 
-  reportSet('rSales',salesTotal);
-  reportSet('rPurchases',purchasesTotal);
-  reportSet('rExpenses',expensesTotal);
-  reportSet('rResult',approximateResult);
-  reportSet('rReceived',salesPaid);
-  reportSet('rPaid',purchasesPaid + expensesTotal);
-  reportSet('rCustomerDebt',customerDebt);
-  reportSet('rSupplierDebt',supplierDebt);
-  reportSet('rStock',stockValue);
+const details=[
+ {name:'المبيعات',count:sales.length,total:salesTotal},
+ {name:'المشتريات',count:purchases.length,total:purchasesTotal},
+ {name:'المصروفات',count:expenses.length,total:expensesTotal}
+];
 
-  const details = [
-    {name:'المبيعات',count:sales.length,total:salesTotal},
-    {name:'المشتريات',count:purchases.length,total:purchasesTotal},
-    {name:'المصروفات',count:expenses.length,total:expensesTotal}
-  ];
+$('reportDetails').innerHTML=details.map(item=>`
+ <tr><td>${esc(item.name)}</td><td>${item.count}</td><td>${money(item.total)}</td></tr>
+`).join('');
 
-  $('reportDetails').innerHTML = details.map(item=>`
-    <tr>
-      <td>${esc(item.name)}</td>
-      <td>${item.count}</td>
-      <td>${money(item.total)}</td>
-    </tr>
-  `).join('');
-
-  $('reportDetails').innerHTML += `
-    <tr>
-      <td><b>الإجمالي التقريبي</b></td>
-      <td>${sales.length + purchases.length + expenses.length}</td>
-      <td><b>${money(salesTotal + purchasesTotal + expensesTotal)}</b></td>
-    </tr>
-  `;
+$('reportDetails').innerHTML+=`
+ <tr><td><b>الإجمالي التقريبي</b></td><td>${sales.length+purchases.length+expenses.length}</td><td><b>${money(salesTotal+purchasesTotal+expensesTotal)}</b></td></tr>
+`;
 }
 
-$('runReports').onclick = renderReports;
+$('runReports').onclick=renderReports;
 
-$('refresh').onclick = async function(){
-  const button = $('refresh');
-  button.disabled = true;
-  button.textContent = 'جارٍ تحديث البيانات...';
-
-  try{
-    await refreshAll();
-    renderReports();
-    toast('تم تحديث بيانات التقارير');
-  }catch(error){
-    toast('تعذر تحديث التقارير: ' + error.message);
-  }finally{
-    button.disabled = false;
-    button.textContent = 'تحديث البيانات';
-  }
+$('refresh').onclick=async function(){
+ const button=$('refresh');
+ button.disabled=true;
+ button.textContent='جارٍ تحديث البيانات...';
+ try{
+  await refreshAll();
+  renderReports();
+  toast('تم تحديث بيانات التقارير');
+ }catch(error){
+  toast('تعذر تحديث التقارير: '+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='تحديث البيانات';
+ }
 };
 
 /* END ODAY ACCOUNTING REPORTS */
- /* ================= ACCOUNT STATEMENT ================= */
 
-(function initAccountStatement() {
-  const reportPage = document.getElementById('reports');
-  if (!reportPage || document.getElementById('statementPanel')) return;
+/* ================= كشف الحساب ================= */
+(function initAccountStatement(){
+ const reportPage=document.getElementById('reports');
+ if(!reportPage||document.getElementById('statementPanel'))return;
 
-  const panel = document.createElement('div');
-  panel.id = 'statementPanel';
-  panel.className = 'panel';
-  panel.style.cssText = 'margin-top:24px;padding:20px;';
+ const panel=document.createElement('div');
+ panel.id='statementPanel';
+ panel.className='panel';
+ panel.style.cssText='margin-top:24px;padding:20px;';
+ panel.innerHTML=`
+  <h2 style="margin-bottom:18px">كشف الحساب</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+   <div><label>الحساب</label><select id="statementAccount" style="width:100%"><option value="">اختر الحساب</option></select></div>
+   <div><label>من تاريخ</label><input id="statementFrom" type="date" style="width:100%"></div>
+   <div><label>إلى تاريخ</label><input id="statementTo" type="date" style="width:100%"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+   <button id="runStatement" class="primary">عرض الكشف</button>
+   <button id="printStatement" class="primary">طباعة الكشف</button>
+  </div>
+  <div id="statementResult"><p style="text-align:center;padding:25px;color:#888">اختر حسابًا ثم اضغط عرض الكشف</p></div>
+ `;
+ reportPage.appendChild(panel);
 
-  panel.innerHTML = `
-    <h2 style="margin-bottom:18px">كشف الحساب</h2>
+ const accountSelect=document.getElementById('statementAccount');
+ const statementMoney=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
-      <div>
-        <label>الحساب</label>
-        <select id="statementAccount" class="field" style="width:100%">
-          <option value="">اختر الحساب</option>
-        </select>
-      </div>
-      <div>
-        <label>من تاريخ</label>
-        <input id="statementFrom" type="date" class="field" style="width:100%">
-      </div>
-      <div>
-        <label>إلى تاريخ</label>
-        <input id="statementTo" type="date" class="field" style="width:100%">
-      </div>
-    </div>
+ function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ }
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
-      <button id="runStatement" class="btn btn-primary">عرض الكشف</button>
-      <button id="printStatement" class="btn" style="background:#12b886;color:white">طباعة الكشف</button>
-    </div>
+ function fillAccounts(){
+  const accounts=cache.accounts||[];
+  const oldValue=accountSelect.value;
+  accountSelect.innerHTML='<option value="">اختر الحساب</option>'+accounts.filter(a=>a.is_active!==false).map(a=>`<option value="${a.id}">${escapeHTML(String(a.code||''))} - ${escapeHTML(String(a.name||''))}</option>`).join('');
+  if(oldValue)accountSelect.value=oldValue;
+ }
 
-    <div id="statementResult">
-      <p style="text-align:center;padding:25px;color:#888">اختر حسابًا ثم اضغط عرض الكشف</p>
-    </div>
-  `;
+ async function runStatement(){
+  const accountId=accountSelect.value;
+  if(!accountId){toast('اختر الحساب أولاً');return}
+  const from=document.getElementById('statementFrom').value;
+  const to=document.getElementById('statementTo').value;
+  if(from&&to&&from>to){toast('تاريخ البداية أكبر من تاريخ النهاية');return}
 
-  reportPage.appendChild(panel);
+  const result=document.getElementById('statementResult');
+  result.innerHTML='<p style="text-align:center;padding:20px">جاري تحميل كشف الحساب...</p>';
 
-  const accountSelect = document.getElementById('statementAccount');
-  const money = n => Number(n || 0).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+  try{
+   const [entriesResponse,linesResponse]=await Promise.all([
+    db.from('journal_entries').select('id,entry_number,entry_date,description,status').eq('organization_id',orgId),
+    db.from('journal_entry_lines').select('account_id,description,debit,credit,journal_entry_id').eq('organization_id',orgId).eq('account_id',accountId)
+   ]);
+   if(entriesResponse.error)throw entriesResponse.error;
+   if(linesResponse.error)throw linesResponse.error;
 
-  function fillAccounts() {
-    const accounts = cache.accounts || [];
-    const oldValue = accountSelect.value;
+   const entries=entriesResponse.data||[];
+   const lines=linesResponse.data||[];
+   const entryMap=new Map(entries.map(e=>[String(e.id),e]));
+   const account=(cache.accounts||[]).find(a=>String(a.id)===String(accountId));
+   if(!account)throw new Error('الحساب غير موجود');
 
-    accountSelect.innerHTML =
-      '<option value="">اختر الحساب</option>' +
-      accounts
-        .filter(a => a.is_active !== false)
-        .map(a => `<option value="${a.id}">${escapeHTML(String(a.code || ''))} - ${escapeHTML(String(a.name || ''))}</option>`)
-        .join('');
+   const isDebit=['asset','expense','أصول','مصروفات'].includes(String(account.account_type||'').toLowerCase());
 
-    if (oldValue) accountSelect.value = oldValue;
+   const rows=lines.map(line=>{
+    const entry=entryMap.get(String(line.journal_entry_id));
+    return entry?{...line,entry}:null;
+   }).filter(row=>row&&row.entry.status==='posted'&&(!from||row.entry.entry_date>=from)&&(!to||row.entry.entry_date<=to))
+    .sort((a,b)=>String(a.entry.entry_date).localeCompare(String(b.entry.entry_date))||String(a.entry.entry_number||'').localeCompare(String(b.entry.entry_number||'')));
+
+   const openingRows=lines.map(line=>{
+    const entry=entryMap.get(String(line.journal_entry_id));
+    return entry?{...line,entry}:null;
+   }).filter(row=>row&&row.entry.status==='posted'&&from&&row.entry.entry_date<from);
+
+   let opening=openingRows.reduce((sum,row)=>{
+    const debit=Number(row.debit||0),credit=Number(row.credit||0);
+    return sum+(isDebit?debit-credit:credit-debit);
+   },0);
+
+   let balance=opening;
+   const totalDebit=rows.reduce((s,r)=>s+Number(r.debit||0),0);
+   const totalCredit=rows.reduce((s,r)=>s+Number(r.credit||0),0);
+
+   const body=rows.map(row=>{
+    const debit=Number(row.debit||0),credit=Number(row.credit||0);
+    balance+=isDebit?debit-credit:credit-debit;
+    return `<tr>
+     <td>${escapeHTML(String(row.entry.entry_date||''))}</td>
+     <td>${escapeHTML(String(row.entry.entry_number||''))}</td>
+     <td>${escapeHTML(String(row.description||row.entry.description||''))}</td>
+     <td>${statementMoney(debit)}</td>
+     <td>${statementMoney(credit)}</td>
+     <td>${statementMoney(Math.abs(balance))} ${balance<0?(isDebit?'دائن':'مدين'):(isDebit?'مدين':'دائن')}</td>
+    </tr>`;
+   }).join('');
+
+   const side=value=>value<0?(isDebit?'دائن':'مدين'):(isDebit?'مدين':'دائن');
+
+   result.innerHTML=`
+    <div id="statementPrintable">
+     <h3 style="margin-bottom:6px">${escapeHTML(String(account.name))}</h3>
+     <p style="color:#888;margin-bottom:16px">كشف حساب من ${from||'البداية'} إلى ${to||'اليوم'}</p>
+     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px">
+      <div style="padding:12px;background:#f3f5f8;border-radius:10px"><small>الرصيد الافتتاحي</small><h3>${statementMoney(Math.abs(opening))} ${side(opening)}</h3></div>
+      <div style="padding:12px;background:#f3f5f8;border-radius:10px"><small>إجمالي المدين</small><h3>${statementMoney(totalDebit)}</h3></div>
+      <div style="padding:12px;background:#f3f5f8;border-radius:10px"><small>إجمالي الدائن</small><h3>${statementMoney(totalCredit)}</h3></div>
+      <div style="padding:12px;background:#e8f8f1;border-radius:10px"><small>الرصيد الختامي</small><h3>${statementMoney(Math.abs(balance))} ${side(balance)}</h3></div>
+     </div>
+     <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:650px">
+       <thead><tr style="background:#101a32;color:white"><th style="padding:10px">التاريخ</th><th style="padding:10px">رقم القيد</th><th style="padding:10px">البيان</th><th style="padding:10px">مدين</th><th style="padding:10px">دائن</th><th style="padding:10px">الرصيد</th></tr></thead>
+       <tbody>${body||'<tr><td colspan="6" style="text-align:center;padding:20px">لا توجد حركات خلال الفترة المحددة</td></tr>'}</tbody>
+      </table>
+     </div>
+    </div>`;
+   toast('تم إعداد كشف الحساب');
+  }catch(error){
+   console.error('Statement error:',error);
+   result.innerHTML='<p style="color:#c0392b;padding:15px">تعذر تحميل كشف الحساب: '+escapeHTML(String(error.message||error))+'</p>';
+   toast('حدث خطأ أثناء تحميل كشف الحساب');
   }
+ }
 
-  function escapeHTML(value) {
-    return value.replace(/[&<>"']/g, c => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    })[c]);
-  }
+ document.getElementById('runStatement').addEventListener('click',runStatement);
+ document.getElementById('printStatement').addEventListener('click',()=>{
+  const printable=document.getElementById('statementPrintable');
+  if(!printable){toast('اعرض كشف الحساب أولاً');return}
+  const win=window.open('','_blank');
+  if(!win){toast('اسمح بفتح النوافذ للطباعة');return}
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف الحساب</title><style>body{font-family:Arial,sans-serif;padding:25px;color:#222}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9px;text-align:right}th{background:#101a32;color:white}@media print{body{padding:0}}</style></head><body>${printable.innerHTML}</body></html>`);
+  win.document.close();win.focus();win.print();
+ });
 
-  async function runStatement() {
-    const accountId = accountSelect.value;
-    if (!accountId) {
-      toast('اختر الحساب أولاً');
-      return;
-    }
-
-    const from = document.getElementById('statementFrom').value;
-    const to = document.getElementById('statementTo').value;
-
-    if (from && to && from > to) {
-      toast('تاريخ البداية أكبر من تاريخ النهاية');
-      return;
-    }
-
-    const result = document.getElementById('statementResult');
-    result.innerHTML = '<p style="text-align:center;padding:20px">جاري تحميل كشف الحساب...</p>';
-
-    try {
-      const [entriesResponse, linesResponse] = await Promise.all([
-        db.from('journal_entries')
-          .select('id,entry_number,entry_date,description,status')
-          .eq('organization_id', orgId),
-
-        db.from('journal_entry_lines')
-          .select('account_id,description,debit,credit,journal_entry_id')
-          .eq('organization_id', orgId)
-          .eq('account_id', accountId)
-      ]);
-
-      if (entriesResponse.error) throw entriesResponse.error;
-      if (linesResponse.error) throw linesResponse.error;
-
-      const entries = entriesResponse.data || [];
-      const lines = linesResponse.data || [];
-
-      const entryMap = new Map(entries.map(e => [String(e.id), e]));
-      const account = (cache.accounts || []).find(a => String(a.id) === String(accountId));
-
-      if (!account) throw new Error('الحساب غير موجود');
-
-      const isDebit = ['asset', 'expense'].includes(String(account.account_type || '').toLowerCase());
-
-      const rows = lines.map(line => {
-        const entry = entryMap.get(String(line.journal_entry_id));
-        return entry ? { ...line, entry } : null;
-      }).filter(row =>
-        row &&
-        row.entry.status === 'posted' &&
-        (!from || row.entry.entry_date >= from) &&
-        (!to || row.entry.entry_date <= to)
-      ).sort((a, b) =>
-        String(a.entry.entry_date).localeCompare(String(b.entry.entry_date)) ||
-        String(a.entry.entry_number || '').localeCompare(String(b.entry.entry_number || ''))
-      );
-
-      const openingRows = lines.map(line => {
-        const entry = entryMap.get(String(line.journal_entry_id));
-        return entry ? { ...line, entry } : null;
-      }).filter(row =>
-        row &&
-        row.entry.status === 'posted' &&
-        from &&
-        row.entry.entry_date < from
-      );
-
-      let opening = openingRows.reduce((sum, row) => {
-        const debit = Number(row.debit || 0);
-        const credit = Number(row.credit || 0);
-        return sum + (isDebit ? debit - credit : credit - debit);
-      }, 0);
-
-      let balance = opening;
-
-      const totalDebit = rows.reduce((s, r) => s + Number(r.debit || 0), 0);
-      const totalCredit = rows.reduce((s, r) => s + Number(r.credit || 0), 0);
-
-      const body = rows.map(row => {
-        const debit = Number(row.debit || 0);
-        const credit = Number(row.credit || 0);
-        balance += isDebit ? debit - credit : credit - debit;
-
-        return `
-          <tr>
-            <td>${escapeHTML(String(row.entry.entry_date || ''))}</td>
-            <td>${escapeHTML(String(row.entry.entry_number || ''))}</td>
-            <td>${escapeHTML(String(row.description || row.entry.description || ''))}</td>
-            <td>${money(debit)}</td>
-            <td>${money(credit)}</td>
-            <td>${money(Math.abs(balance))} ${balance < 0 ? (isDebit ? 'دائن' : 'مدين') : (isDebit ? 'مدين' : 'دائن')}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const side = value => value < 0
-        ? (isDebit ? 'دائن' : 'مدين')
-        : (isDebit ? 'مدين' : 'دائن');
-
-      result.innerHTML = `
-        <div id="statementPrintable">
-          <h3 style="margin-bottom:6px">${escapeHTML(String(account.name))}</h3>
-          <p style="color:#888;margin-bottom:16px">كشف حساب من ${from || 'البداية'} إلى ${to || 'اليوم'}</p>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px">
-            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
-              <small>الرصيد الافتتاحي</small>
-              <h3>${money(Math.abs(opening))} ${side(opening)}</h3>
-            </div>
-            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
-              <small>إجمالي المدين</small>
-              <h3>${money(totalDebit)}</h3>
-            </div>
-            <div style="padding:12px;background:#f3f5f8;border-radius:10px">
-              <small>إجمالي الدائن</small>
-              <h3>${money(totalCredit)}</h3>
-            </div>
-            <div style="padding:12px;background:#e8f8f1;border-radius:10px">
-              <small>الرصيد الختامي</small>
-              <h3>${money(Math.abs(balance))} ${side(balance)}</h3>
-            </div>
-          </div>
-
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;min-width:650px">
-              <thead>
-                <tr style="background:#101a32;color:white">
-                  <th style="padding:10px">التاريخ</th>
-                  <th style="padding:10px">رقم القيد</th>
-                  <th style="padding:10px">البيان</th>
-                  <th style="padding:10px">مدين</th>
-                  <th style="padding:10px">دائن</th>
-                  <th style="padding:10px">الرصيد</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${body || '<tr><td colspan="6" style="text-align:center;padding:20px">لا توجد حركات خلال الفترة المحددة</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      toast('تم إعداد كشف الحساب');
-    } catch (error) {
-      console.error('Statement error:', error);
-      result.innerHTML = '<p style="color:#c0392b;padding:15px">تعذر تحميل كشف الحساب: ' +
-        escapeHTML(String(error.message || error)) + '</p>';
-      toast('حدث خطأ أثناء تحميل كشف الحساب');
-    }
-  }
-
-  document.getElementById('runStatement').addEventListener('click', runStatement);
-
-  document.getElementById('printStatement').addEventListener('click', () => {
-    const printable = document.getElementById('statementPrintable');
-    if (!printable) {
-      toast('اعرض كشف الحساب أولاً');
-      return;
-    }
-
-    const win = window.open('', '_blank');
-    if (!win) {
-      toast('اسمح بفتح النوافذ للطباعة');
-      return;
-    }
-
-    win.document.write(`
-      <!DOCTYPE html>
-      <html lang="ar" dir="rtl">
-      <head>
-        <meta charset="UTF-8">
-        <title>كشف الحساب</title>
-        <style>
-          body{font-family:Arial,sans-serif;padding:25px;color:#222}
-          table{width:100%;border-collapse:collapse}
-          th,td{border:1px solid #ddd;padding:9px;text-align:right}
-          th{background:#101a32;color:white}
-          @media print{body{padding:0}}
-        </style>
-      </head>
-      <body>${printable.innerHTML}</body>
-      </html>
-    `);
-    win.document.close();
-    win.focus();
-    win.print();
-  });
-
+ fillAccounts();
+ const oldRefreshAll=refreshAll;
+ refreshAll=async function(...args){
+  const response=await oldRefreshAll.apply(this,args);
   fillAccounts();
-
-  const oldRefreshAll = refreshAll;
-  refreshAll = async function(...args) {
-    const response = await oldRefreshAll.apply(this, args);
-    fillAccounts();
-    return response;
-  };
+  return response;
+ };
 })();
-
 /* ================= END ACCOUNT STATEMENT ================= */
- 
-/* ================= TRIAL BALANCE ================= */
-(function () {
-  const reports = document.getElementById('reports');
-  if (!reports || document.getElementById('trialBalancePanel')) return;
 
-  const panel = document.createElement('section');
-  panel.id = 'trialBalancePanel';
-  panel.style.cssText = `
-    margin-top:24px;padding:22px;background:#fff;
-    border:1px solid #e5eaf0;border-radius:14px;
-    direction:rtl;color:#17233d;
-  `;
+/* ================= ميزان المراجعة ================= */
+(function(){
+ const reports=document.getElementById('reports');
+ if(!reports||document.getElementById('trialBalancePanel'))return;
 
-  const today = new Date().toISOString().slice(0, 10);
+ const panel=document.createElement('section');
+ panel.id='trialBalancePanel';
+ panel.style.cssText='margin-top:24px;padding:22px;background:#fff;border:1px solid #e5eaf0;border-radius:14px;direction:rtl;color:#17233d;';
+ const tbToday=new Date().toISOString().slice(0,10);
 
-  panel.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
-      <div>
-        <h2 style="margin:0 0 6px;font-size:21px">ميزان المراجعة</h2>
-        <div style="color:#718096;font-size:13px">أرصدة الحسابات وحركة المدين والدائن</div>
-      </div>
-      <button id="tbPrint" type="button" style="background:#101a32;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">طباعة الميزان</button>
-    </div>
+ panel.innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+   <div><h2 style="margin:0 0 6px;font-size:21px">ميزان المراجعة</h2><div style="color:#718096;font-size:13px">أرصدة الحسابات وحركة المدين والدائن</div></div>
+   <button id="tbPrint" type="button" style="background:#101a32;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">طباعة الميزان</button>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
+   <label style="display:grid;gap:6px;font-size:13px">من تاريخ<input id="tbFrom" type="date" style="padding:10px;border:1px solid #d8dee8;border-radius:8px"></label>
+   <label style="display:grid;gap:6px;font-size:13px">إلى تاريخ<input id="tbTo" type="date" value="${tbToday}" style="padding:10px;border:1px solid #d8dee8;border-radius:8px"></label>
+   <button id="tbRun" type="button" style="background:#12b886;color:white;border:0;padding:11px 22px;border-radius:8px;cursor:pointer">عرض الميزان</button>
+  </div>
+  <div id="tbMessage" style="color:#718096;padding:12px 0">اختر الفترة واضغط عرض الميزان.</div>
+  <div id="tbResults"></div>`;
+ reports.appendChild(panel);
 
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
-      <label style="display:grid;gap:6px;font-size:13px">من تاريخ
-        <input id="tbFrom" type="date" style="padding:10px;border:1px solid #d8dee8;border-radius:8px">
-      </label>
-      <label style="display:grid;gap:6px;font-size:13px">إلى تاريخ
-        <input id="tbTo" type="date" value="${today}" style="padding:10px;border:1px solid #d8dee8;border-radius:8px">
-      </label>
-      <button id="tbRun" type="button" style="background:#12b886;color:white;border:0;padding:11px 22px;border-radius:8px;cursor:pointer">عرض الميزان</button>
-    </div>
+ const tbEsc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const tbMoney=value=>Number(value||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-    <div id="tbMessage" style="color:#718096;padding:12px 0">اختر الفترة واضغط عرض الميزان.</div>
-    <div id="tbResults"></div>
-  `;
+ const run=async()=>{
+  const from=panel.querySelector('#tbFrom').value;
+  const to=panel.querySelector('#tbTo').value||tbToday;
+  const message=panel.querySelector('#tbMessage');
+  const results=panel.querySelector('#tbResults');
+  if(from&&from>to){message.textContent='تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';results.innerHTML='';return}
+  message.textContent='جاري تجهيز ميزان المراجعة...';results.innerHTML='';
+  try{
+   const {data:entries,error:entriesError}=await db.from('journal_entries').select('id,entry_date,status').eq('organization_id',orgId).eq('status','posted').lte('entry_date',to);
+   if(entriesError)throw entriesError;
+   const entryRows=entries||[];
+   const entryIds=entryRows.map(e=>e.id);
+   if(!entryIds.length){message.textContent='لا توجد قيود مرحلة حتى تاريخ النهاية المحدد.';return}
+   const {data:lines,error:linesError}=await db.from('journal_entry_lines').select('journal_entry_id,account_id,debit,credit').eq('organization_id',orgId).in('journal_entry_id',entryIds);
+   if(linesError)throw linesError;
+   const entryDates=new Map(entryRows.map(e=>[e.id,e.entry_date]));
+   const accounts=Array.isArray(cache.accounts)?cache.accounts:[];
+   const totals=new Map();
+   for(const line of(lines||[])){
+    const accountId=line.account_id,date=entryDates.get(line.journal_entry_id);
+    if(!date)continue;
+    if(!totals.has(accountId))totals.set(accountId,{periodDebit:0,periodCredit:0,balanceDebit:0,balanceCredit:0});
+    const item=totals.get(accountId),debit=Number(line.debit||0),credit=Number(line.credit||0);
+    if(!from||date>=from){item.periodDebit+=debit;item.periodCredit+=credit}
+    item.balanceDebit+=debit;item.balanceCredit+=credit;
+   }
+   const rows=[];
+   for(const account of accounts){
+    const item=totals.get(account.id);if(!item)continue;
+    const net=item.balanceDebit-item.balanceCredit;
+    const balanceDebit=Math.max(net,0),balanceCredit=Math.max(-net,0);
+    if(item.periodDebit===0&&item.periodCredit===0&&balanceDebit===0&&balanceCredit===0)continue;
+    rows.push({code:account.code||'',name:account.name||'حساب بدون اسم',periodDebit:item.periodDebit,periodCredit:item.periodCredit,balanceDebit,balanceCredit});
+   }
+   rows.sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true}));
+   const sum=key=>rows.reduce((total,row)=>total+row[key],0);
+   const totalPeriodDebit=sum('periodDebit'),totalPeriodCredit=sum('periodCredit'),totalBalanceDebit=sum('balanceDebit'),totalBalanceCredit=sum('balanceCredit');
+   const difference=Math.abs(totalBalanceDebit-totalBalanceCredit);
+   const periodText=`من ${from||'البداية'} إلى ${to}`;
+   message.textContent=`ميزان المراجعة: ${periodText}`;
+   results.innerHTML=`
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:720px;font-size:13px">
+     <thead><tr style="background:#101a32;color:white"><th style="padding:12px;text-align:right">رقم الحساب</th><th style="padding:12px;text-align:right">اسم الحساب</th><th style="padding:12px">مدين الفترة</th><th style="padding:12px">دائن الفترة</th><th style="padding:12px">رصيد مدين</th><th style="padding:12px">رصيد دائن</th></tr></thead>
+     <tbody>
+      ${rows.map(row=>`<tr style="border-bottom:1px solid #e8edf3"><td style="padding:11px">${tbEsc(row.code)}</td><td style="padding:11px">${tbEsc(row.name)}</td><td style="padding:11px;text-align:center">${tbMoney(row.periodDebit)}</td><td style="padding:11px;text-align:center">${tbMoney(row.periodCredit)}</td><td style="padding:11px;text-align:center">${tbMoney(row.balanceDebit)}</td><td style="padding:11px;text-align:center">${tbMoney(row.balanceCredit)}</td></tr>`).join('')}
+      <tr style="background:#edf7f3;font-weight:bold"><td colspan="2" style="padding:13px">الإجمالي</td><td style="padding:13px;text-align:center">${tbMoney(totalPeriodDebit)}</td><td style="padding:13px;text-align:center">${tbMoney(totalPeriodCredit)}</td><td style="padding:13px;text-align:center">${tbMoney(totalBalanceDebit)}</td><td style="padding:13px;text-align:center">${tbMoney(totalBalanceCredit)}</td></tr>
+     </tbody>
+    </table></div>
+    <div style="margin-top:16px;padding:14px;background:#f5f8fb;border-radius:10px"><strong>نتيجة الميزان:</strong> ${difference<0.005?'<span style="color:#0b9b69;font-weight:bold">متوازن ✓</span>':`<span style="color:#d97706;font-weight:bold">غير متوازن — الفرق ${tbMoney(difference)}</span>`}<div style="font-size:12px;color:#718096;margin-top:7px">الأرصدة محسوبة من جميع القيود المرحلة حتى تاريخ النهاية، وحركة الفترة حسب تاريخ البداية والنهاية.</div></div>`;
+   panel.dataset.printTitle=periodText;panel.dataset.printTable=results.innerHTML;
+  }catch(error){console.error('Trial balance error:',error);message.textContent='حدث خطأ أثناء تحميل الميزان: '+(error.message||'خطأ غير معروف')}
+ };
 
-  reports.appendChild(panel);
-
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
-
-  const money = value => Number(value || 0).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-  const run = async () => {
-    const from = panel.querySelector('#tbFrom').value;
-    const to = panel.querySelector('#tbTo').value || today;
-    const message = panel.querySelector('#tbMessage');
-    const results = panel.querySelector('#tbResults');
-
-    if (from && from > to) {
-      message.textContent = 'تاريخ البداية يجب أن يكون قبل تاريخ النهاية.';
-      results.innerHTML = '';
-      return;
-    }
-
-    message.textContent = 'جاري تجهيز ميزان المراجعة...';
-    results.innerHTML = '';
-
-    try {
-      if (typeof db === 'undefined' || typeof orgId === 'undefined') {
-  throw new Error('تعذر الوصول إلى اتصال قاعدة البيانات أو المؤسسة.');
-}
-
-      const { data: entries, error: entriesError } = await db
-        .from('journal_entries')
-        .select('id,entry_date,status')
-        .eq('organization_id', orgId)
-        .eq('status', 'posted')
-        .lte('entry_date', to);
-
-      if (entriesError) throw entriesError;
-
-      const entryRows = entries || [];
-      const entryIds = entryRows.map(e => e.id);
-
-      if (!entryIds.length) {
-        message.textContent = 'لا توجد قيود مرحلة حتى تاريخ النهاية المحدد.';
-        return;
-      }
-
-      const { data: lines, error: linesError } = await db
-        .from('journal_entry_lines')
-        .select('journal_entry_id,account_id,debit,credit')
-        .eq('organization_id', orgId)
-        .in('journal_entry_id', entryIds);
-
-      if (linesError) throw linesError;
-
-      const entryDates = new Map(entryRows.map(e => [e.id, e.entry_date]));
-      const accounts = Array.isArray(cache?.accounts) ? cache.accounts : [];
-      const totals = new Map();
-
-      for (const line of (lines || [])) {
-        const accountId = line.account_id;
-        const date = entryDates.get(line.journal_entry_id);
-        if (!date) continue;
-
-        if (!totals.has(accountId)) {
-          totals.set(accountId, {
-            periodDebit: 0,
-            periodCredit: 0,
-            balanceDebit: 0,
-            balanceCredit: 0
-          });
-        }
-
-        const item = totals.get(accountId);
-        const debit = Number(line.debit || 0);
-        const credit = Number(line.credit || 0);
-
-        if (!from || date >= from) {
-          item.periodDebit += debit;
-          item.periodCredit += credit;
-        }
-
-        item.balanceDebit += debit;
-        item.balanceCredit += credit;
-      }
-
-      const rows = [];
-
-      for (const account of accounts) {
-        const item = totals.get(account.id);
-        if (!item) continue;
-
-        const net = item.balanceDebit - item.balanceCredit;
-        const balanceDebit = Math.max(net, 0);
-        const balanceCredit = Math.max(-net, 0);
-
-        if (
-          item.periodDebit === 0 &&
-          item.periodCredit === 0 &&
-          balanceDebit === 0 &&
-          balanceCredit === 0
-        ) continue;
-
-        rows.push({
-          code: account.code || '',
-          name: account.name || 'حساب بدون اسم',
-          periodDebit: item.periodDebit,
-          periodCredit: item.periodCredit,
-          balanceDebit,
-          balanceCredit
-        });
-      }
-
-      rows.sort((a, b) =>
-        String(a.code).localeCompare(String(b.code), 'en', { numeric: true })
-      );
-
-      const sum = key => rows.reduce((total, row) => total + row[key], 0);
-
-      const totalPeriodDebit = sum('periodDebit');
-      const totalPeriodCredit = sum('periodCredit');
-      const totalBalanceDebit = sum('balanceDebit');
-      const totalBalanceCredit = sum('balanceCredit');
-      const difference = Math.abs(totalBalanceDebit - totalBalanceCredit);
-
-      const periodText = `من ${from || 'البداية'} إلى ${to}`;
-
-      message.textContent = `ميزان المراجعة: ${periodText}`;
-
-      results.innerHTML = `
-        <div style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;min-width:720px;font-size:13px">
-            <thead>
-              <tr style="background:#101a32;color:white">
-                <th style="padding:12px;text-align:right">رقم الحساب</th>
-                <th style="padding:12px;text-align:right">اسم الحساب</th>
-                <th style="padding:12px">مدين الفترة</th>
-                <th style="padding:12px">دائن الفترة</th>
-                <th style="padding:12px">رصيد مدين</th>
-                <th style="padding:12px">رصيد دائن</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(row => `
-                <tr style="border-bottom:1px solid #e8edf3">
-                  <td style="padding:11px">${esc(row.code)}</td>
-                  <td style="padding:11px">${esc(row.name)}</td>
-                  <td style="padding:11px;text-align:center">${money(row.periodDebit)}</td>
-                  <td style="padding:11px;text-align:center">${money(row.periodCredit)}</td>
-                  <td style="padding:11px;text-align:center">${money(row.balanceDebit)}</td>
-                  <td style="padding:11px;text-align:center">${money(row.balanceCredit)}</td>
-                </tr>
-              `).join('')}
-              <tr style="background:#edf7f3;font-weight:bold">
-                <td colspan="2" style="padding:13px">الإجمالي</td>
-                <td style="padding:13px;text-align:center">${money(totalPeriodDebit)}</td>
-                <td style="padding:13px;text-align:center">${money(totalPeriodCredit)}</td>
-                <td style="padding:13px;text-align:center">${money(totalBalanceDebit)}</td>
-                <td style="padding:13px;text-align:center">${money(totalBalanceCredit)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top:16px;padding:14px;background:#f5f8fb;border-radius:10px">
-          <strong>نتيجة الميزان:</strong>
-          ${
-            difference < 0.005
-              ? '<span style="color:#0b9b69;font-weight:bold"> متوازن ✓</span>'
-              : `<span style="color:#d97706;font-weight:bold"> غير متوازن — الفرق ${money(difference)}</span>`
-          }
-          <div style="font-size:12px;color:#718096;margin-top:7px">
-            الأرصدة محسوبة من جميع القيود المرحلة حتى تاريخ النهاية، وحركة الفترة حسب تاريخ البداية والنهاية.
-          </div>
-        </div>
-      `;
-
-      panel.dataset.printTitle = periodText;
-      panel.dataset.printTable = results.innerHTML;
-
-    } catch (error) {
-      console.error('Trial balance error:', error);
-      message.textContent = 'حدث خطأ أثناء تحميل الميزان: ' + (error.message || 'خطأ غير معروف');
-    }
-  };
-
-  panel.querySelector('#tbRun').addEventListener('click', run);
-
-  panel.querySelector('#tbPrint').addEventListener('click', () => {
-    const table = panel.dataset.printTable;
-    if (!table) {
-      panel.querySelector('#tbMessage').textContent = 'اعرض الميزان أولاً قبل الطباعة.';
-      return;
-    }
-
-    const win = window.open('', '_blank');
-    if (!win) {
-      panel.querySelector('#tbMessage').textContent = 'اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.';
-      return;
-    }
-
-    win.document.write(`
-      <!DOCTYPE html>
-      <html lang="ar" dir="rtl">
-      <head>
-        <meta charset="UTF-8">
-        <title>ميزان المراجعة - ODAY ACCOUNTING</title>
-        <style>
-          body{font-family:Arial,sans-serif;padding:25px;direction:rtl;color:#17233d}
-          h2{text-align:center}
-          table{width:100%;border-collapse:collapse;min-width:0!important}
-          th,td{border:1px solid #ddd;padding:9px;text-align:center}
-          th{background:#101a32!important;color:white!important}
-          @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-        </style>
-      </head>
-      <body>
-        <h2>ODAY ACCOUNTING</h2>
-        <h3 style="text-align:center">ميزان المراجعة</h3>
-        <p style="text-align:center">${esc(panel.dataset.printTitle)}</p>
-        ${table}
-        <script>window.onload=function(){window.print()}<\/script>
-      </body>
-      </html>
-    `);
-    win.document.close();
-  });
-
+ panel.querySelector('#tbRun').addEventListener('click',run);
+ panel.querySelector('#tbPrint').addEventListener('click',()=>{
+  const table=panel.dataset.printTable;
+  if(!table){panel.querySelector('#tbMessage').textContent='اعرض الميزان أولاً قبل الطباعة.';return}
+  const win=window.open('','_blank');
+  if(!win){panel.querySelector('#tbMessage').textContent='اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.';return}
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>ميزان المراجعة - ODAY ACCOUNTING</title><style>body{font-family:Arial,sans-serif;padding:25px;direction:rtl;color:#17233d}h2{text-align:center}table{width:100%;border-collapse:collapse;min-width:0!important}th,td{border:1px solid #ddd;padding:9px;text-align:center}th{background:#101a32!important;color:white!important}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h2>ODAY ACCOUNTING</h2><h3 style="text-align:center">ميزان المراجعة</h3><p style="text-align:center">${tbEsc(panel.dataset.printTitle)}</p>${table}<script>window.onload=function(){window.print()}<\/script></body></html>`);
+  win.document.close();
+ });
 })();
-/* ================= END TRIAL BALANCE ================= */
- 
-/* ================= BALANCE SHEET ================= */
-(function () {
-  const reports = document.getElementById('reports');
-  if (!reports || document.getElementById('balanceSheetPanel')) return;
+/* ================= نهاية ميزان المراجعة ================= */
+ /* ================= قائمة المركز المالي ================= */
+(function(){
+ const reports=document.getElementById('reports');
+ if(!reports||document.getElementById('balanceSheetPanel'))return;
 
-  const panel = document.createElement('section');
-  panel.id = 'balanceSheetPanel';
-  panel.style.cssText = `
-    margin-top:24px;padding:22px;background:#fff;
-    border:1px solid #e5eaf0;border-radius:14px;
-    direction:rtl;color:#17233d;
-  `;
+ const panel=document.createElement('section');
+ panel.id='balanceSheetPanel';
+ panel.style.cssText='margin-top:24px;padding:22px;background:#fff;border:1px solid #e5eaf0;border-radius:14px;direction:rtl;color:#17233d;';
+ const bsToday=new Date().toISOString().slice(0,10);
 
-  const today = new Date().toISOString().slice(0, 10);
+ panel.innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+   <div><h2 style="margin:0 0 6px;font-size:21px">قائمة المركز المالي</h2><div style="color:#718096;font-size:13px">الأصول والالتزامات وحقوق الملكية</div></div>
+   <button id="bsPrint" type="button" style="background:#101a32;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">طباعة القائمة</button>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
+   <label style="display:grid;gap:6px;font-size:13px">تاريخ التقرير<input id="bsDate" type="date" value="${bsToday}" style="padding:10px;border:1px solid #d8dee8;border-radius:8px"></label>
+   <button id="bsRun" type="button" style="background:#12b886;color:white;border:0;padding:11px 22px;border-radius:8px;cursor:pointer">عرض القائمة</button>
+  </div>
+  <div id="bsMessage" style="color:#718096;padding:12px 0">اضغط عرض القائمة لإظهار المركز المالي.</div>
+  <div id="bsResults"></div>`;
+ reports.appendChild(panel);
 
-  panel.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
-      <div>
-        <h2 style="margin:0 0 6px;font-size:21px">قائمة المركز المالي</h2>
-        <div style="color:#718096;font-size:13px">الأصول والالتزامات وحقوق الملكية</div>
-      </div>
-      <button id="bsPrint" type="button" style="background:#101a32;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer">طباعة القائمة</button>
+ const bsEsc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bsMoney=value=>Number(value||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+ const run=async()=>{
+  const date=panel.querySelector('#bsDate').value||bsToday;
+  const message=panel.querySelector('#bsMessage');
+  const results=panel.querySelector('#bsResults');
+  message.textContent='جاري إعداد قائمة المركز المالي...';
+  results.innerHTML='';
+
+  try{
+   const {data:entries,error:entriesError}=await db.from('journal_entries').select('id').eq('organization_id',orgId).eq('status','posted').lte('entry_date',date);
+   if(entriesError)throw entriesError;
+
+   const entryIds=(entries||[]).map(e=>e.id);
+   let lines=[];
+   if(entryIds.length){
+    const {data,error}=await db.from('journal_entry_lines').select('journal_entry_id,account_id,debit,credit').eq('organization_id',orgId).in('journal_entry_id',entryIds);
+    if(error)throw error;
+    lines=data||[];
+   }
+
+   const accounts=Array.isArray(cache.accounts)?cache.accounts:[];
+   const balances=new Map();
+
+   for(const line of lines){
+    const id=line.account_id;
+    if(!balances.has(id))balances.set(id,{debit:0,credit:0});
+    const item=balances.get(id);
+    item.debit+=Number(line.debit||0);
+    item.credit+=Number(line.credit||0);
+   }
+
+   const groups={asset:[],liability:[],equity:[]};
+   let revenue=0,expenses=0;
+
+   for(const account of accounts){
+    const item=balances.get(account.id);
+    if(!item)continue;
+    const type=String(account.account_type||'').toLowerCase();
+    const debit=item.debit,credit=item.credit;
+
+    if(type==='asset'){
+     const balance=debit-credit;
+     if(Math.abs(balance)>0.004)groups.asset.push({code:account.code,name:account.name,balance});
+    }else if(type==='liability'){
+     const balance=credit-debit;
+     if(Math.abs(balance)>0.004)groups.liability.push({code:account.code,name:account.name,balance});
+    }else if(type==='equity'){
+     const balance=credit-debit;
+     if(Math.abs(balance)>0.004)groups.equity.push({code:account.code,name:account.name,balance});
+    }else if(type==='revenue'){
+     revenue+=credit-debit;
+    }else if(type==='expense'){
+     expenses+=debit-credit;
+    }
+   }
+
+   const netProfit=revenue-expenses;
+   const totalAssets=groups.asset.reduce((s,r)=>s+r.balance,0);
+   const totalLiabilities=groups.liability.reduce((s,r)=>s+r.balance,0);
+   const totalEquity=groups.equity.reduce((s,r)=>s+r.balance,0);
+   const totalEquityWithProfit=totalEquity+netProfit;
+   const totalLiabilitiesEquity=totalLiabilities+totalEquityWithProfit;
+   const difference=totalAssets-totalLiabilitiesEquity;
+
+   const sortRows=rows=>rows.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'en',{numeric:true}));
+
+   const section=(title,rows,total)=>`
+    <div style="margin-top:18px">
+     <h3 style="font-size:16px;color:#101a32;border-bottom:2px solid #12b886;padding-bottom:9px">${title}</h3>
+     <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="background:#f1f5f9"><th style="padding:10px;text-align:right">رقم الحساب</th><th style="padding:10px;text-align:right">اسم الحساب</th><th style="padding:10px;text-align:center">الرصيد</th></tr></thead>
+      <tbody>
+       ${sortRows(rows).map(r=>`<tr style="border-bottom:1px solid #e8edf3"><td style="padding:10px">${bsEsc(r.code||'')}</td><td style="padding:10px">${bsEsc(r.name||'')}</td><td style="padding:10px;text-align:center">${bsMoney(r.balance)}</td></tr>`).join('')}
+       <tr style="background:#edf7f3;font-weight:bold"><td colspan="2" style="padding:11px">الإجمالي</td><td style="padding:11px;text-align:center">${bsMoney(total)}</td></tr>
+      </tbody>
+     </table>
+    </div>`;
+
+   const profitRow=`<tr style="border-bottom:1px solid #e8edf3"><td style="padding:10px">—</td><td style="padding:10px">${netProfit>=0?'صافي ربح الفترة المحاسبية':'صافي خسارة الفترة المحاسبية'}</td><td style="padding:10px;text-align:center">${bsMoney(Math.abs(netProfit))}</td></tr>`;
+
+   message.textContent=`قائمة المركز المالي كما في ${date}`;
+   results.innerHTML=`
+    ${section('أولاً: الأصول',groups.asset,totalAssets)}
+    ${section('ثانياً: الالتزامات',groups.liability,totalLiabilities)}
+    <div style="margin-top:18px">
+     <h3 style="font-size:16px;color:#101a32;border-bottom:2px solid #12b886;padding-bottom:9px">ثالثاً: حقوق الملكية</h3>
+     <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="background:#f1f5f9"><th style="padding:10px;text-align:right">رقم الحساب</th><th style="padding:10px;text-align:right">اسم الحساب</th><th style="padding:10px;text-align:center">الرصيد</th></tr></thead>
+      <tbody>
+       ${sortRows(groups.equity).map(r=>`<tr style="border-bottom:1px solid #e8edf3"><td style="padding:10px">${bsEsc(r.code||'')}</td><td style="padding:10px">${bsEsc(r.name||'')}</td><td style="padding:10px;text-align:center">${bsMoney(r.balance)}</td></tr>`).join('')}
+       ${profitRow}
+       <tr style="background:#edf7f3;font-weight:bold"><td colspan="2" style="padding:11px">إجمالي حقوق الملكية مع نتيجة النشاط</td><td style="padding:11px;text-align:center">${bsMoney(totalEquityWithProfit)}</td></tr>
+      </tbody>
+     </table>
     </div>
+    <div style="margin-top:18px;padding:16px;background:#f5f8fb;border-radius:10px">
+     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>إجمالي الأصول</strong><strong>${bsMoney(totalAssets)}</strong></div>
+     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px"><strong>إجمالي الالتزامات وحقوق الملكية</strong><strong>${bsMoney(totalLiabilitiesEquity)}</strong></div>
+     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px"><strong>فرق التوازن</strong><strong>${bsMoney(Math.abs(difference))}</strong></div>
+     <div style="margin-top:12px;font-weight:bold;color:${Math.abs(difference)<0.005?'#0b9b69':'#d97706'}">${Math.abs(difference)<0.005?'قائمة المركز المالي متوازنة ✓':'قائمة المركز المالي غير متوازنة — يرجى مراجعة الحسابات والقيود.'}</div>
+    </div>`;
 
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px">
-      <label style="display:grid;gap:6px;font-size:13px">
-        تاريخ التقرير
-        <input id="bsDate" type="date" value="${today}" style="padding:10px;border:1px solid #d8dee8;border-radius:8px">
-      </label>
-      <button id="bsRun" type="button" style="background:#12b886;color:white;border:0;padding:11px 22px;border-radius:8px;cursor:pointer">عرض القائمة</button>
-    </div>
+   panel.dataset.printDate=date;
+   panel.dataset.printContent=results.innerHTML;
+  }catch(error){
+   console.error('Balance sheet error:',error);
+   message.textContent='حدث خطأ أثناء إعداد القائمة: '+(error.message||'خطأ غير معروف');
+  }
+ };
 
-    <div id="bsMessage" style="color:#718096;padding:12px 0">اضغط عرض القائمة لإظهار المركز المالي.</div>
-    <div id="bsResults"></div>
-  `;
-
-  reports.appendChild(panel);
-
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
-
-  const money = value => Number(value || 0).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-  const run = async () => {
-    const date = panel.querySelector('#bsDate').value || today;
-    const message = panel.querySelector('#bsMessage');
-    const results = panel.querySelector('#bsResults');
-
-    message.textContent = 'جاري إعداد قائمة المركز المالي...';
-    results.innerHTML = '';
-
-    try {
-      if (typeof db === 'undefined' || typeof orgId === 'undefined') {
-        throw new Error('تعذر الوصول إلى اتصال قاعدة البيانات أو المؤسسة.');
-      }
-
-      const { data: entries, error: entriesError } = await db
-        .from('journal_entries')
-        .select('id')
-        .eq('organization_id', orgId)
-        .eq('status', 'posted')
-        .lte('entry_date', date);
-
-      if (entriesError) throw entriesError;
-
-      const entryIds = (entries || []).map(e => e.id);
-      let lines = [];
-
-      if (entryIds.length) {
-        const { data, error } = await db
-          .from('journal_entry_lines')
-          .select('journal_entry_id,account_id,debit,credit')
-          .eq('organization_id', orgId)
-          .in('journal_entry_id', entryIds);
-
-        if (error) throw error;
-        lines = data || [];
-      }
-
-      const accounts = typeof cache !== 'undefined' && Array.isArray(cache.accounts)
-        ? cache.accounts
-        : [];
-
-      const balances = new Map();
-
-      for (const line of lines) {
-        const id = line.account_id;
-
-        if (!balances.has(id)) {
-          balances.set(id, { debit: 0, credit: 0 });
-        }
-
-        const item = balances.get(id);
-        item.debit += Number(line.debit || 0);
-        item.credit += Number(line.credit || 0);
-      }
-
-      const groups = {
-        asset: [],
-        liability: [],
-        equity: []
-      };
-
-      let revenue = 0;
-      let expenses = 0;
-
-      for (const account of accounts) {
-        const item = balances.get(account.id);
-        if (!item) continue;
-
-        const type = String(account.account_type || '').toLowerCase();
-        const debit = item.debit;
-        const credit = item.credit;
-
-        if (type === 'asset') {
-          const balance = debit - credit;
-          if (Math.abs(balance) > 0.004) {
-            groups.asset.push({
-              code: account.code,
-              name: account.name,
-              balance
-            });
-          }
-        } else if (type === 'liability') {
-          const balance = credit - debit;
-          if (Math.abs(balance) > 0.004) {
-            groups.liability.push({
-              code: account.code,
-              name: account.name,
-              balance
-            });
-          }
-        } else if (type === 'equity') {
-          const balance = credit - debit;
-          if (Math.abs(balance) > 0.004) {
-            groups.equity.push({
-              code: account.code,
-              name: account.name,
-              balance
-            });
-          }
-        } else if (type === 'revenue') {
-          revenue += credit - debit;
-        } else if (type === 'expense') {
-          expenses += debit - credit;
-        }
-      }
-
-      const netProfit = revenue - expenses;
-
-      const totalAssets = groups.asset.reduce((s, r) => s + r.balance, 0);
-      const totalLiabilities = groups.liability.reduce((s, r) => s + r.balance, 0);
-      const totalEquity = groups.equity.reduce((s, r) => s + r.balance, 0);
-      const totalEquityWithProfit = totalEquity + netProfit;
-      const totalLiabilitiesEquity = totalLiabilities + totalEquityWithProfit;
-      const difference = totalAssets - totalLiabilitiesEquity;
-
-      const sortRows = rows => rows.sort((a, b) =>
-        String(a.code || '').localeCompare(String(b.code || ''), 'en', { numeric: true })
-      );
-
-      const section = (title, rows, total) => `
-        <div style="margin-top:18px">
-          <h3 style="font-size:16px;color:#101a32;border-bottom:2px solid #12b886;padding-bottom:9px">${title}</h3>
-          <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead>
-              <tr style="background:#f1f5f9">
-                <th style="padding:10px;text-align:right">رقم الحساب</th>
-                <th style="padding:10px;text-align:right">اسم الحساب</th>
-                <th style="padding:10px;text-align:center">الرصيد</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sortRows(rows).map(r => `
-                <tr style="border-bottom:1px solid #e8edf3">
-                  <td style="padding:10px">${esc(r.code || '')}</td>
-                  <td style="padding:10px">${esc(r.name || '')}</td>
-                  <td style="padding:10px;text-align:center">${money(r.balance)}</td>
-                </tr>
-              `).join('')}
-              <tr style="background:#edf7f3;font-weight:bold">
-                <td colspan="2" style="padding:11px">الإجمالي</td>
-                <td style="padding:11px;text-align:center">${money(total)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      const profitRow = `
-        <tr style="border-bottom:1px solid #e8edf3">
-          <td style="padding:10px">—</td>
-          <td style="padding:10px">${netProfit >= 0 ? 'صافي ربح الفترة المحاسبية' : 'صافي خسارة الفترة المحاسبية'}</td>
-          <td style="padding:10px;text-align:center">${money(Math.abs(netProfit))}</td>
-        </tr>
-      `;
-
-      message.textContent = `قائمة المركز المالي كما في ${date}`;
-
-      results.innerHTML = `
-        ${section('أولاً: الأصول', groups.asset, totalAssets)}
-        ${section('ثانياً: الالتزامات', groups.liability, totalLiabilities)}
-
-        <div style="margin-top:18px">
-          <h3 style="font-size:16px;color:#101a32;border-bottom:2px solid #12b886;padding-bottom:9px">ثالثاً: حقوق الملكية</h3>
-          <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead>
-              <tr style="background:#f1f5f9">
-                <th style="padding:10px;text-align:right">رقم الحساب</th>
-                <th style="padding:10px;text-align:right">اسم الحساب</th>
-                <th style="padding:10px;text-align:center">الرصيد</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sortRows(groups.equity).map(r => `
-                <tr style="border-bottom:1px solid #e8edf3">
-                  <td style="padding:10px">${esc(r.code || '')}</td>
-                  <td style="padding:10px">${esc(r.name || '')}</td>
-                  <td style="padding:10px;text-align:center">${money(r.balance)}</td>
-                </tr>
-              `).join('')}
-              ${profitRow}
-              <tr style="background:#edf7f3;font-weight:bold">
-                <td colspan="2" style="padding:11px">إجمالي حقوق الملكية مع نتيجة النشاط</td>
-                <td style="padding:11px;text-align:center">${money(totalEquityWithProfit)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top:18px;padding:16px;background:#f5f8fb;border-radius:10px">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <strong>إجمالي الأصول</strong>
-            <strong>${money(totalAssets)}</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px">
-            <strong>إجمالي الالتزامات وحقوق الملكية</strong>
-            <strong>${money(totalLiabilitiesEquity)}</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px">
-            <strong>فرق التوازن</strong>
-            <strong>${money(Math.abs(difference))}</strong>
-          </div>
-          <div style="margin-top:12px;font-weight:bold;color:${Math.abs(difference) < 0.005 ? '#0b9b69' : '#d97706'}">
-            ${Math.abs(difference) < 0.005
-              ? 'قائمة المركز المالي متوازنة ✓'
-              : 'قائمة المركز المالي غير متوازنة — يرجى مراجعة الحسابات والقيود.'}
-          </div>
-        </div>
-      `;
-
-      panel.dataset.printDate = date;
-      panel.dataset.printContent = results.innerHTML;
-
-    } catch (error) {
-      console.error('Balance sheet error:', error);
-      message.textContent = 'حدث خطأ أثناء إعداد القائمة: ' + (error.message || 'خطأ غير معروف');
-    }
-  };
-
-  panel.querySelector('#bsRun').addEventListener('click', run);
-
-  panel.querySelector('#bsPrint').addEventListener('click', () => {
-    const content = panel.dataset.printContent;
-
-    if (!content) {
-      panel.querySelector('#bsMessage').textContent = 'اعرض القائمة أولاً قبل الطباعة.';
-      return;
-    }
-
-    const win = window.open('', '_blank');
-
-    if (!win) {
-      panel.querySelector('#bsMessage').textContent = 'اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.';
-      return;
-    }
-
-    win.document.write(`
-      <!DOCTYPE html>
-      <html lang="ar" dir="rtl">
-      <head>
-        <meta charset="UTF-8">
-        <title>قائمة المركز المالي - ODAY ACCOUNTING</title>
-        <style>
-          body{font-family:Arial,sans-serif;padding:25px;direction:rtl;color:#17233d}
-          h2,h3{text-align:right}
-          table{width:100%;border-collapse:collapse}
-          th,td{border:1px solid #ddd;padding:9px}
-          @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-        </style>
-      </head>
-      <body>
-        <h2 style="text-align:center">ODAY ACCOUNTING</h2>
-        <h3 style="text-align:center">قائمة المركز المالي</h3>
-        <p style="text-align:center">كما في ${esc(panel.dataset.printDate)}</p>
-        ${content}
-        <script>window.onload=function(){window.print()}<\/script>
-      </body>
-      </html>
-    `);
-
-    win.document.close();
-  });
-
+ panel.querySelector('#bsRun').addEventListener('click',run);
+ panel.querySelector('#bsPrint').addEventListener('click',()=>{
+  const content=panel.dataset.printContent;
+  if(!content){panel.querySelector('#bsMessage').textContent='اعرض القائمة أولاً قبل الطباعة.';return}
+  const win=window.open('','_blank');
+  if(!win){panel.querySelector('#bsMessage').textContent='اسمح بفتح نافذة الطباعة ثم حاول مرة أخرى.';return}
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>قائمة المركز المالي - ODAY ACCOUNTING</title><style>body{font-family:Arial,sans-serif;padding:25px;direction:rtl;color:#17233d}h2,h3{text-align:right}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h2 style="text-align:center">ODAY ACCOUNTING</h2><h3 style="text-align:center">قائمة المركز المالي</h3><p style="text-align:center">كما في ${bsEsc(panel.dataset.printDate)}</p>${content}<script>window.onload=function(){window.print()}<\/script></body></html>`);
+  win.document.close();
+ });
 })();
 /* ================= END BALANCE SHEET ================= */
 
-
 </script>
- </body>
+</body>
 </html>
