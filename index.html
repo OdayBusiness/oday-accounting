@@ -250,7 +250,21 @@
     <div class="field"><label>رقم الفاتورة</label><input id="invNumber" required></div>
     on><option>آجل</option><option>تحويل</option></select></div>
    
-<div class="field"><label>طريقة الدفع</label><select id="invPayment"><option value="cash">نقدي</option><option value="visa">فيزا</option><option value="credit">آجل</option><option value="bank">تحويل</option></select></div>
+<div class="field" id="invPartyWrap">
+  <label id="invPartyLabel">العميل / المورد</label>
+  <select id="invParty"></select>
+</div>
+
+<div class="field">
+  <label>طريقة الدفع</label>
+  <select id="invPayment">
+    <option value="cash">نقدي</option>
+    <option value="visa">فيزا</option>
+    <option value="credit">آجل</option>
+    <option value="bank">تحويل</option>
+  </select>
+</div>
+
 
    <div class="line-actions" style="justify-content:space-between;margin-top:16px"><b>بنود الفاتورة</b><button type="button" class="secondary" id="addInvoiceLine">＋ إضافة صنف</button></div>
    <div class="table-wrap"><table class="journal-lines"><thead><tr><th>الصنف</th><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>الإجمالي</th><th></th></tr></thead><tbody id="invoiceLines"></tbody></table></div>
