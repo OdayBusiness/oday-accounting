@@ -577,7 +577,7 @@ $('addInvoiceLine').onclick=addInvoiceLine;
 $('invDiscount').oninput=updateInvoiceTotals;
 $('invPaid').oninput=updateInvoiceTotals;
 $('cancelInvoice').onclick=()=>$('invoiceModal').classList.remove('open');
- $('invoiceForm').onsubmit=async e=>{
+$('invoiceForm').onsubmit=async e=>{
  e.preventDefault();
  const v=updateInvoiceTotals();if($('saveInvoice').disabled)return;
  const isSale=invoiceKind==='sales',table=isSale?'sales':'purchases',itemsTable=isSale?'sale_items':'purchase_items',partyKey=isSale?'customer_id':'supplier_id';
@@ -601,9 +601,6 @@ $('cancelInvoice').onclick=()=>$('invoiceModal').classList.remove('open');
   const items=v.lines.map(l=>({organization_id:orgId,[isSale?'sale_id':'purchase_id']:headerId,product_id:l.product_id,description:l.description,quantity:l.quantity,unit_price:l.unit_price,discount:l.discount,line_total:l.line_total}));
   const saved=await db.from(itemsTable).insert(items);
   if(saved.error)throw saved.error;
-
-  // حركة مخزون المبيعات تتم بواسطة Trigger الموجود في Supabase عند إضافة sale_items.
-  // لا نضيف حركة ثانية حتى لا تخصم الكمية مرتين.
   if(!isSale){
    const movements=v.lines.filter(l=>l.product_id).map(l=>({organization_id:orgId,product_id:l.product_id,movement_date:$('invDate').value,movement_type:'purchase',quantity_in:l.quantity,quantity_out:0,unit_cost:l.unit_price,notes:'فاتورة مشتريات '+$('invNumber').value.trim()}));
    if(movements.length){
