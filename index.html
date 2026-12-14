@@ -488,6 +488,10 @@ async function openModal(type,record=null){
   try{await load('customers')}
   catch(e){toast('تعذر تحميل العملاء: '+e.message);return}
  }
+  if(type==='cash'){
+  try{await load('accounts')}
+  catch(e){toast('تعذر تحميل دليل الحسابات: '+e.message);return}
+ }
  $('modalTitle').textContent=(record?'تعديل ':'إضافة ')+d.title;
  $('modalNotice').textContent='سيتم حفظ السجل في قاعدة البيانات للمحل الحالي.';
  $('formFields').innerHTML=d.fields.map(([key,label,kind,required,opts])=>{
@@ -500,6 +504,9 @@ async function openModal(type,record=null){
    if(!records.length) input=`<select name="${key}"><option value="">لا يوجد ${kind==='supplier'?'موردون':'عملاء'} مسجلون</option></select>`;
   }else if(kind==='select'){
    input=`<select name="${key}" ${required?'required':''}>${opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+  }else if(kind==='account'){
+   const accounts=(cache.accounts||[]).filter(a=>a.is_active!==false&&!['1110','1120','1130'].includes(String(a.code||'')));
+   input=`<select name="${key}" required><option value="">اختر الحساب المقابل</option>${accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.code||'')} - ${esc(a.name||'حساب')}</option>`).join('')}</select>`;
   }else{
    input=`<input name="${key}" type="${kind}" ${required?'required':''} ${kind==='number'?'step="0.01"':''} ${['entry_date','invoice_date','expense_date','transaction_date'].includes(key)?'value="'+today()+'"':''}>`;
   }
@@ -518,6 +525,13 @@ $('recordForm').onsubmit=async e=>{
  for(const [k,v] of fd.entries()){
   if(k==='supplier_id'||k==='customer_id'){row[k]=v||null;continue}
   row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)?(v===''?0:Number(v)):(k==='is_active'?v==='true':v);
+ }
+  if(currentType==='cash'){
+  const selected=(cache.accounts||[]).find(a=>a.id===row.counter_account_id&&a.is_active!==false);
+  if(!selected||['1110','1120','1130'].includes(String(selected.code||''))){
+   $('modalNotice').textContent='اختر حساباً مقابلاً فعالاً من دليل الحسابات، وليس حساب الصندوق أو البنك أو الفيزا.';
+   return;
+  }
  }
  if(['sales','purchases'].includes(currentType)){
   row.subtotal=Number(row.total||0);
