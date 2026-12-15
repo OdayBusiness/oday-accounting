@@ -698,41 +698,24 @@ let newJournalId=null;
     if(updateCounterLine.error)throw updateCounterLine.error;
 
    }else{
-    const entryNumber='AUTO-CASH-'+cashId;
+   
+    // القيد المحاسبي ينشأ تلقائياً من Trigger في Supabase
+    const savedCash = await db
+      .from('cash_transactions')
+      .select('journal_entry_id')
+      .eq('id', cashId)
+      .eq('organization_id', orgId)
+      .single();
 
-    const header=await db.from('journal_entries')
-     .insert({
-      organization_id:orgId,
-      entry_number:entryNumber,
-      entry_date:row.transaction_date,
-      description:row.description,
-      total_debit:amount,
-      total_credit:amount,
-      status:'posted'
-     })
-     .select('id')
-     .single();
+    if (savedCash.error) throw savedCash.error;
 
-    if(header.error)throw header.error;
-    newJournalId=header.data.id;
+    if (!savedCash.data.journal_entry_id) {
+      throw new Error('لم يتم إنشاء القيد المحاسبي لحركة الصندوق');
+    }
 
-    const lines=await db.from('journal_entry_lines')
-     .insert([
-      {...cashLine,journal_entry_id:newJournalId},
-      {...counterLine,journal_entry_id:newJournalId}
-     ]);
-
-    if(lines.error)throw lines.error;
-
-    const link=await db.from('cash_transactions')
-     .update({journal_entry_id:newJournalId})
-     .eq('id',cashId)
-     .eq('organization_id',orgId);
-
-    if(link.error)throw link.error;
+    newJournalId = savedCash.data.journal_entry_id;
    }
   }
-
   $('modal').classList.remove('open');
   e.target.reset();
   editingId=null;
