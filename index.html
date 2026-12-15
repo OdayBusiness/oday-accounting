@@ -521,37 +521,259 @@ $('cancelModal').onclick=()=>$('modal').classList.remove('open');
 
 $('recordForm').onsubmit=async e=>{
  e.preventDefault();
- const d=defs[currentType],fd=new FormData(e.target),row={organization_id:orgId};
+
+ const type=currentType;
+ const d=defs[type];
+ const fd=new FormData(e.target);
+ const row={organization_id:orgId};
+
  for(const [k,v] of fd.entries()){
-  if(k==='supplier_id'||k==='customer_id'){row[k]=v||null;continue}
-  row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)?(v===''?0:Number(v)):(k==='is_active'?v==='true':v);
+  if(k==='supplier_id'||k==='customer_id'){
+   row[k]=v||null;
+   continue;
+  }
+  row[k]=['amount','total','paid','quantity','purchase_price','sale_price','minimum_quantity','opening_balance','debit','credit'].includes(k)
+   ?(v===''?0:Number(v))
+   :(k==='is_active'?v==='true':v);
  }
-  if(currentType==='cash'){
+
+ let oldCash=null;
+ let savedCashId=null;
+ let newJournalId=null;
+
+ if(type==='cash'){
   const selected=(cache.accounts||[]).find(a=>a.id===row.counter_account_id&&a.is_active!==false);
+
   if(!selected||['1110','1120','1130'].includes(String(selected.code||''))){
    $('modalNotice').textContent='اختر حساباً مقابلاً فعالاً من دليل الحسابات، وليس حساب الصندوق أو البنك أو الفيزا.';
    return;
   }
+
+  if(Number(row.amount)<=0){
+   $('modalNotice').textContent='أدخل مبلغاً أكبر من صفر.';
+   return;
+  }
+
+  row.transaction_type=row.transaction_type==='قبض'?'receipt':'payment';
+
+  const method=String(row.payment_method||'');
+  row.payment_method=method==='فيزا'?'visa':(method==='تحويل'?'bank':'cash');
+
+  if(editingId){
+   const old=await db.from('cash_transactions')
+    .select('*')
+    .eq('id',editingId)
+    .eq('organization_id',orgId)
+    .single();
+
+   if(old.error)throw old.error;
+   oldCash=old.data;
+
+   if(oldCash.source_sale_id){
+    $('modalNotice').textContent='هذه الحركة مرتبطة بفاتورة مبيعات، ولا يمكن تعديلها من هنا حتى لا يتأثر قيد الفاتورة.';
+    return;
+   }
+  }
  }
- if(['sales','purchases'].includes(currentType)){
+
+ if(['sales','purchases'].includes(type)){
   row.subtotal=Number(row.total||0);
   row.discount=0;
   row.status='posted';
-  if(Number(row.paid||0)>Number(row.total||0)){$('modalNotice').textContent='المبلغ المدفوع لا يجوز أن يتجاوز إجمالي الفاتورة.';return}
-  if(Number(row.total||0)<=0||Number(row.paid||0)<0){$('modalNotice').textContent='تأكد من أن إجمالي الفاتورة موجب والمدفوع غير سالب.';return}
- }
- $('saveBtn').disabled=true;
- try{
-  let query=editingId?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId):db.from(d.table).insert(row);
-  const {error}=await query;
-  if(error)throw error;
-  $('modal').classList.remove('open');e.target.reset();editingId=null;
-  toast('تم الحفظ بنجاح');
-  await refreshType(currentType);await refreshDashboard();
- }catch(err){$('modalNotice').textContent='تعذر الحفظ: '+err.message;toast('لم يتم الحفظ: '+err.message)}
- finally{$('saveBtn').disabled=false}
-};
 
+  if(Number(row.paid||0)>Number(row.total||0)){
+   $('modalNotice').textContent='المبلغ المدفوع لا يجوز أن يتجاوز إجمالي الفاتورة.';
+   return;
+  }
+
+  if(Number(row.total||0)<=0||Number(row.paid||0)<0){
+   $('modalNotice').textContent='تأكد من أن إجمالي الفاتورة موجب والمدفوع غير سالب.';
+   return;
+  }
+ }
+
+ $('saveBtn').disabled=true;
+
+ try{
+  if(type!=='cash'){
+   const query=editingId
+    ?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId)
+    :db.from(d.table).insert(row);
+
+   const {error}=await query;
+   if(error)throw error;
+
+  }else{
+   const paymentCode=row.payment_method==='visa'?'1130':(row.payment_method==='bank'?'1120':'1110');
+   const cashAccount=(cache.accounts||[]).find(a=>String(a.code)===paymentCode&&a.is_active!==false);
+
+   if(!cashAccount)throw new Error('حساب الصندوق أو البنك أو الفيزا غير موجود أو غير نشط.');
+
+   const amount=Number(row.amount);
+   const isReceipt=row.transaction_type==='receipt';
+
+   const cashLine={
+    organization_id:orgId,
+    account_id:cashAccount.id,
+    description:row.description,
+    debit:isReceipt?amount:0,
+    credit:isReceipt?0:amount
+   };
+
+   const counterLine={
+    organization_id:orgId,
+    account_id:row.counter_account_id,
+    description:'الحساب المقابل - '+row.description,
+    debit:isReceipt?0:amount,
+    credit:isReceipt?amount:0
+   };
+
+   let cashId=editingId;
+   let journalId=oldCash?.journal_entry_id||null;
+
+   if(editingId){
+    const updated=await db.from('cash_transactions')
+     .update(row)
+     .eq('id',editingId)
+     .eq('organization_id',orgId);
+
+    if(updated.error)throw updated.error;
+
+   }else{
+    const inserted=await db.from('cash_transactions')
+     .insert(row)
+     .select('id')
+     .single();
+
+    if(inserted.error)throw inserted.error;
+
+    cashId=inserted.data.id;
+    savedCashId=cashId;
+   }
+
+   if(journalId){
+    const existingLines=await db.from('journal_entry_lines')
+     .select('id,account_id')
+     .eq('journal_entry_id',journalId)
+     .eq('organization_id',orgId);
+
+    if(existingLines.error)throw existingLines.error;
+    if((existingLines.data||[]).length!==2)throw new Error('تعذر تعديل القيد المرتبط بالحركة؛ عدد سطور القيد غير متوقع.');
+
+    const oldCounterLine=existingLines.data.find(l=>l.account_id===oldCash.counter_account_id);
+    const oldCashLine=existingLines.data.find(l=>l.account_id!==oldCash.counter_account_id);
+
+    if(!oldCounterLine||!oldCashLine)throw new Error('تعذر تحديد سطري القيد القديم.');
+
+    const header=await db.from('journal_entries')
+     .update({
+      entry_date:row.transaction_date,
+      description:row.description,
+      total_debit:amount,
+      total_credit:amount,
+      status:'posted'
+     })
+     .eq('id',journalId)
+     .eq('organization_id',orgId);
+
+    if(header.error)throw header.error;
+
+    const updateCashLine=await db.from('journal_entry_lines')
+     .update(cashLine)
+     .eq('id',oldCashLine.id)
+     .eq('organization_id',orgId);
+
+    if(updateCashLine.error)throw updateCashLine.error;
+
+    const updateCounterLine=await db.from('journal_entry_lines')
+     .update(counterLine)
+     .eq('id',oldCounterLine.id)
+     .eq('organization_id',orgId);
+
+    if(updateCounterLine.error)throw updateCounterLine.error;
+
+   }else{
+    const entryNumber='AUTO-CASH-'+cashId;
+
+    const header=await db.from('journal_entries')
+     .insert({
+      organization_id:orgId,
+      entry_number:entryNumber,
+      entry_date:row.transaction_date,
+      description:row.description,
+      total_debit:amount,
+      total_credit:amount,
+      status:'posted'
+     })
+     .select('id')
+     .single();
+
+    if(header.error)throw header.error;
+    newJournalId=header.data.id;
+
+    const lines=await db.from('journal_entry_lines')
+     .insert([
+      {...cashLine,journal_entry_id:newJournalId},
+      {...counterLine,journal_entry_id:newJournalId}
+     ]);
+
+    if(lines.error)throw lines.error;
+
+    const link=await db.from('cash_transactions')
+     .update({journal_entry_id:newJournalId})
+     .eq('id',cashId)
+     .eq('organization_id',orgId);
+
+    if(link.error)throw link.error;
+   }
+  }
+
+  $('modal').classList.remove('open');
+  e.target.reset();
+  editingId=null;
+
+  toast(type==='cash'?'تم حفظ حركة الصندوق وترحيل قيدها المحاسبي بنجاح':'تم الحفظ بنجاح');
+
+  await refreshType(type);
+  await refreshDashboard();
+
+ }catch(err){
+
+  if(type==='cash'){
+   if(newJournalId){
+    await db.from('journal_entry_lines')
+     .delete()
+     .eq('journal_entry_id',newJournalId)
+     .eq('organization_id',orgId);
+
+    await db.from('journal_entries')
+     .delete()
+     .eq('id',newJournalId)
+     .eq('organization_id',orgId);
+   }
+
+   if(savedCashId){
+    await db.from('cash_transactions')
+     .delete()
+     .eq('id',savedCashId)
+     .eq('organization_id',orgId);
+   }
+
+   if(editingId&&oldCash){
+    await db.from('cash_transactions')
+     .update(oldCash)
+     .eq('id',editingId)
+     .eq('organization_id',orgId);
+   }
+  }
+
+  $('modalNotice').textContent='تعذر الحفظ أو الترحيل: '+err.message;
+  toast('لم يتم الحفظ: '+err.message);
+
+ }finally{
+  $('saveBtn').disabled=false;
+ }
+};
 let invoiceKind=null,invoiceLines=[];
 function openInvoiceModal(type){
  invoiceKind=type;invoiceLines=[];
