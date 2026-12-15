@@ -536,6 +536,14 @@ $('recordForm').onsubmit=async e=>{
    ?(v===''?0:Number(v))
    :(k==='is_active'?v==='true':v);
  }
+ if(type==='expenses'){
+  const method=String(row.payment_method||'');
+  row.payment_method=method==='فيزا'?'visa':(method==='تحويل'?'bank':'cash');
+}
+
+let oldCash=null;
+let savedCashId=null;
+let newJournalId=null;
 
  let oldCash=null;
  let savedCashId=null;
