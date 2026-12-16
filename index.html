@@ -305,9 +305,11 @@ const titles={home:'الرئيسية',sales:'المبيعات',purchases:'الم
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function authMode(v){signup=v;$('orgNameField').style.display=v?'block':'none';$('authSubmit').textContent=v?'إنشاء الحساب':'تسجيل الدخول';$('authToggle').textContent=v?'العودة لتسجيل الدخول':'إنشاء حساب جديد';$('authError').textContent=''}
-$('authToggle').onclick=()=>authMode(!signup);
-
+// التسجيل العام مغلق
+signup = false;
+$('orgNameField').style.display = 'none';
+$('authToggle').style.display = 'none';
+$('authSubmit').textContent = 'تسجيل الدخول';
 $('forgotPassword').onclick=async()=>{
  const email=$('authEmail').value.trim();
  if(!email){$('authError').textContent='اكتب بريدك الإلكتروني أولاً';return}
