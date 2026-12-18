@@ -745,7 +745,8 @@ window.openSalePayment=openSalePayment;
  async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
  if(!record)return;
- if(type==='sales'||type==='purchases'){toast('تعديل الفاتورة وبنودها يحتاج محرر الفاتورة؛ لن نغيّر رأس الفاتورة وحده حتى لا يختل المخزون.');return}
+  if(type==='sales')return openInvoiceModal('sales',record);
+if(type==='purchases'){toast('تعديل فواتير المشتريات غير متاح حالياً');return}
  await openModal(type,record)
 }
 window.editRow=editRow;
@@ -1036,28 +1037,75 @@ let newJournalId=null;
   $('saveBtn').disabled=false;
  }
 };
-let invoiceKind=null,invoiceLines=[];
- function openInvoiceModal(type){
- invoiceKind=type;invoiceLines=[];
+
+let invoiceKind=null,invoiceLines=[],invoiceEditingId=null;
+
+async function openInvoiceModal(type,record=null){
+ invoiceKind=type;
+ invoiceEditingId=record?.id||null;
+ invoiceLines=[];
  const isSale=type==='sales';
- $('invoiceTitle').textContent=isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
+
+ $('invoiceTitle').textContent=record?'تعديل فاتورة مبيعات':isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
  $('invPartyLabel').textContent=isSale?'العميل':'المورد';
  $('invParty').innerHTML='<option value="">'+(isSale?'عميل نقدي / بدون عميل':'اختر المورد')+'</option>'+(cache[isSale?'customers':'suppliers']||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
- $('invDate').value=today();$('invNumber').value=(isSale?'S-':'P-')+Date.now();$('invPayment').value='نقدي';$('invDiscount').value='0';$('invPaid').value='0';$('invoiceLines').innerHTML='';
+
+ $('invDate').value=record?.invoice_date||today();
+ $('invNumber').value=record?.invoice_number||(isSale?'S-':'P-')+Date.now();
+ $('invParty').value=record?.customer_id||record?.supplier_id||'';
+ $('invPayment').value=record?.payment_method||'نقدي';
+ $('invPaid').value=record?.paid??0;
+ $('invDiscount').value='0';
+ $('invoiceLines').innerHTML='';
+
  if(!(cache.products||[]).length){toast('أضف الأصناف إلى المخزون أولاً');return}
- addInvoiceLine();$('invoiceModal').classList.add('open');updateInvoiceTotals();
+
+ let oldItems=[];
+ if(record){
+  const q=await db.from('sale_items').select('*')
+   .eq('sale_id',record.id).eq('organization_id',orgId);
+  if(q.error){toast('تعذر تحميل بنود الفاتورة: '+q.error.message);return}
+  oldItems=q.data||[];
+  if(!oldItems.length){toast('الفاتورة لا تحتوي على بنود');return}
+  const lineDiscount=oldItems.reduce((s,x)=>s+Number(x.discount||0),0);
+  $('invDiscount').value=Math.max(0,Number(record.discount||0)-lineDiscount);
+  oldItems.forEach(x=>addInvoiceLine(x));
+ }else{
+  addInvoiceLine();
+ }
+
+ $('invoiceModal').classList.add('open');
+ updateInvoiceTotals();
 }
-function addInvoiceLine(){
+
+function addInvoiceLine(line=null){
  const tr=document.createElement('tr');
  const products=cache.products||[];
  tr.innerHTML=`<td><select class="inv-product"><option value="">اختر الصنف</option>${products.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} — ${money(invoiceKind==='sales'?x.sale_price:x.purchase_price)}</option>`).join('')}</select></td><td><input class="inv-desc" placeholder="وصف الصنف"></td><td><input class="inv-qty" type="number" min="0.001" step="0.001" value="1"></td><td><input class="inv-price" type="number" min="0" step="0.01" value="0"></td><td><input class="inv-discount" type="number" min="0" step="0.01" value="0"></td><td class="inv-line-total">₪ 0.00</td><td><button type="button" class="danger inv-remove">حذف</button></td>`;
  $('invoiceLines').appendChild(tr);
+
  const product=tr.querySelector('.inv-product');
- product.onchange=()=>{const p=products.find(x=>x.id===product.value);if(p){tr.querySelector('.inv-desc').value=p.name;tr.querySelector('.inv-price').value=Number(invoiceKind==='sales'?p.sale_price:p.purchase_price)||0;}updateInvoiceTotals()};
+ if(line){
+  product.value=line.product_id||'';
+  tr.querySelector('.inv-desc').value=line.description||'';
+  tr.querySelector('.inv-qty').value=line.quantity;
+  tr.querySelector('.inv-price').value=line.unit_price;
+  tr.querySelector('.inv-discount').value=line.discount||0;
+ }
+
+ product.onchange=()=>{
+  const p=products.find(x=>x.id===product.value);
+  if(p){
+   tr.querySelector('.inv-desc').value=p.name;
+   tr.querySelector('.inv-price').value=Number(invoiceKind==='sales'?p.sale_price:p.purchase_price)||0;
+  }
+  updateInvoiceTotals();
+ };
  tr.querySelectorAll('input').forEach(x=>x.oninput=updateInvoiceTotals);
  tr.querySelector('.inv-remove').onclick=()=>{tr.remove();updateInvoiceTotals()};
  updateInvoiceTotals();
 }
+
 function readInvoiceLines(){
  return [...$('invoiceLines').querySelectorAll('tr')].map(tr=>{
   const quantity=Number(tr.querySelector('.inv-qty').value||0),unit_price=Number(tr.querySelector('.inv-price').value||0),discount=Number(tr.querySelector('.inv-discount').value||0);
@@ -1082,6 +1130,32 @@ $('invoiceForm').onsubmit=async e=>{
  $('saveInvoice').disabled=true;$('saveInvoice').textContent='جارٍ الحفظ...';
  let headerId=null,movementIds=[],applied=[];
  try{
+  
+   if(isSale&&invoiceEditingId){
+    const result=await db.rpc('oday_edit_sales_invoice',{
+     p_sale_id:invoiceEditingId,
+     p_invoice_date:$('invDate').value,
+     p_invoice_number:$('invNumber').value.trim(),
+     p_customer_id:$('invParty').value||null,
+     p_subtotal:v.subtotal,
+     p_discount:v.discount,
+     p_total:v.total,
+     p_paid:v.paid,
+     p_payment_method:$('invPayment').value,
+     p_items:v.lines
+    });
+    if(result.error)throw result.error;
+
+    $('invoiceModal').classList.remove('open');
+    invoiceEditingId=null;
+    toast('تم تعديل فاتورة المبيعات بنجاح');
+    await refreshType('sales');
+    await load('products');
+    await refreshType('products');
+    await refreshDashboard();
+    return;
+   }
+
   const grouped={};
   for(const line of v.lines){if(!line.product_id)continue;grouped[line.product_id]=(grouped[line.product_id]||0)+line.quantity;}
   const products=cache.products||[];
