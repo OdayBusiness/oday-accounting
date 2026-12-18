@@ -1037,7 +1037,7 @@ let newJournalId=null;
  }
 };
 let invoiceKind=null,invoiceLines=[];
-function openInvoiceModal(type){
+ function openInvoiceModal(type){
  invoiceKind=type;invoiceLines=[];
  const isSale=type==='sales';
  $('invoiceTitle').textContent=isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
