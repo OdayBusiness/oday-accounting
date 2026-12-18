@@ -473,6 +473,136 @@ async function removeInvoiceRow(type,id){
  }
 }
 window.removeInvoiceRow=removeInvoiceRow;
+ 
+async function openSaleReturn(saleId){
+ const sale=(cache.sales||[]).find(x=>x.id===saleId);
+ if(!sale)return toast('الفاتورة غير موجودة');
+
+ try{
+  const q=await db.from('sale_items').select('*')
+   .eq('sale_id',saleId).eq('organization_id',orgId);
+  if(q.error)throw q.error;
+
+  const items=q.data||[];
+  if(!items.length)throw new Error('الفاتورة لا تحتوي على أصناف');
+
+  const selected=[];
+  for(const item of items){
+   const product=(cache.products||[]).find(p=>p.id===item.product_id);
+   const answer=prompt(
+    'الصنف: '+(item.description||product?.name||'صنف')+
+    '\nالكمية الأصلية: '+item.quantity+
+    '\nأدخل الكمية المرتجعة (0 للتخطي):','0'
+   );
+   if(answer===null)return;
+
+   const qty=Number(answer);
+   if(!Number.isFinite(qty)||qty<0||qty>Number(item.quantity))
+    throw new Error('كمية المرتجع غير صحيحة');
+
+   if(qty===0)continue;
+
+   const originalQty=Number(item.quantity);
+   const price=Number(item.unit_price||0);
+   const discount=Number(item.discount||0)*(qty/originalQty);
+   const unitCost=Number(item.unit_cost??product?.purchase_price??0);
+   const lineTotal=Math.max(0,qty*price-discount);
+
+   selected.push({
+    organization_id:orgId,
+    sale_item_id:item.id,
+    product_id:item.product_id,
+    description:item.description||product?.name||'مرتجع مبيعات',
+    quantity:qty,
+    unit_price:price,
+    unit_cost:unitCost,
+    discount,
+    line_total:lineTotal
+   });
+  }
+
+  if(!selected.length)return toast('لم يتم اختيار أي صنف');
+
+  const total=selected.reduce((s,x)=>s+x.line_total,0);
+  const refundText=prompt(
+   'إجمالي المرتجع: '+money(total)+
+   '\nكم المبلغ الذي سترده للعميل نقدًا أو فيزا أو بنك؟',
+   total.toFixed(2)
+  );
+  if(refundText===null)return;
+
+  const refund=Number(refundText);
+  if(!Number.isFinite(refund)||refund<0||refund>total)
+   throw new Error('مبلغ الاسترداد غير صحيح');
+
+  let method='cash';
+  if(refund>0){
+   const m=prompt('طريقة رد المبلغ:\n cash = نقدي\n visa = فيزا\n bank = تحويل','cash');
+   if(m===null)return;
+   method=m.trim().toLowerCase();
+   if(!['cash','visa','bank'].includes(method))
+    throw new Error('طريقة الاسترداد غير صحيحة');
+  }
+
+  if(!confirm(
+   'تأكيد المرتجع؟\n'+
+   'رقم الفاتورة: '+sale.invoice_number+
+   '\nقيمة المرتجع: '+money(total)+
+   '\nالمبلغ المسترد: '+money(refund)+
+   '\nتخفيض ذمة العميل: '+money(total-refund)
+  ))return;
+
+  const number='SR-'+Date.now();
+  const header={
+   organization_id:orgId,
+   sale_id:saleId,
+   return_number:number,
+   return_date:today(),
+   total,
+   refund_amount:refund,
+   refund_method:method,
+   receivable_reduction:total-refund,
+   status:'draft'
+  };
+
+  const h=await db.from('sale_returns')
+   .insert(header).select('id').single();
+  if(h.error)throw h.error;
+
+  const returnId=h.data.id;
+
+  try{
+   const saved=await db.from('sale_return_items').insert(
+    selected.map(x=>({...x,sale_return_id:returnId}))
+   );
+   if(saved.error)throw saved.error;
+
+   const posted=await db.from('sale_returns')
+    .update({status:'posted'})
+    .eq('id',returnId)
+    .eq('organization_id',orgId)
+    .eq('status','draft');
+
+   if(posted.error)throw posted.error;
+  }catch(e){
+   await db.from('sale_returns').delete()
+    .eq('id',returnId)
+    .eq('organization_id',orgId)
+    .eq('status','draft');
+   throw e;
+  }
+
+  toast('تم ترحيل المرتجع بنجاح');
+  await load('products');
+  await refreshType('products');
+  await refreshDashboard();
+
+ }catch(e){
+  toast('تعذر تنفيذ المرتجع: '+e.message);
+ }
+}
+window.openSaleReturn=openSaleReturn;
+
  async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
  if(!record)return;
