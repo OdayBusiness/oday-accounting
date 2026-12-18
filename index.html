@@ -1320,18 +1320,57 @@ $('journalForm').onsubmit=async e=>{
 };
 
 async function removeJournalEntry(id){
- if(!confirm('سيتم حذف القيد وجميع سطوره. هل تريد المتابعة؟'))return;
+ if(!confirm('حذف القيد مسموح فقط للقيود اليدوية غير المرتبطة بعمليات تشغيلية. هل تريد المتابعة؟'))return;
+
  try{
-  const lines=await db.from('journal_entry_lines').delete().eq('journal_entry_id',id).eq('organization_id',orgId);
-  if(lines.error)throw lines.error;
-  const head=await db.from('journal_entries').delete().eq('id',id).eq('organization_id',orgId);
-  if(head.error)throw head.error;
-  toast('تم حذف القيد');
+  const {data:head,error:headError}=await db
+   .from('journal_entries')
+   .select('id,entry_number,description,status')
+   .eq('id',id)
+   .eq('organization_id',orgId)
+   .single();
+
+  if(headError)throw headError;
+
+  const ref=String(head.entry_number||'');
+  const desc=String(head.description||'');
+
+  const operational=
+   /^(SALE-|EXP-|PUR-|AUTO-|SP-)/i.test(ref) ||
+   /(تحصيل دفعة|فاتورة مبيعات|فاتورة مشتريات|مصروف|مرتجع)/i.test(desc);
+
+  if(operational){
+   toast('ممنوع حذف قيد مرتبط بعملية تشغيلية؛ يجب عكسه محاسبياً');
+   return;
+  }
+
+  if(head.status==='posted'){
+   toast('لا يمكن حذف قيد مرحّل من هذه الشاشة');
+   return;
+  }
+
+  const delLines=await db.from('journal_entry_lines')
+   .delete()
+   .eq('journal_entry_id',id)
+   .eq('organization_id',orgId);
+
+  if(delLines.error)throw delLines.error;
+
+  const delHead=await db.from('journal_entries')
+   .delete()
+   .eq('id',id)
+   .eq('organization_id',orgId);
+
+  if(delHead.error)throw delHead.error;
+
+  toast('تم حذف القيد المسودة');
   await loadJournalEntries();
- }catch(e){toast('تعذر حذف القيد: '+e.message)}
+
+ }catch(e){
+  toast('تعذر حذف القيد: '+e.message);
+ }
 }
 window.removeJournalEntry=removeJournalEntry;
-
 async function loadJournalEntries(){
  const {data,error}=await db.from('journal_entries')
   .select('id,entry_number,entry_date,description,total_debit,total_credit,status')
