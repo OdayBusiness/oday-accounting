@@ -474,6 +474,7 @@ async function removeInvoiceRow(type,id){
 }
 window.removeInvoiceRow=removeInvoiceRow;
  
+
 async function openSaleReturn(saleId){
  const sale=(cache.sales||[]).find(x=>x.id===saleId);
  if(!sale)return toast('الفاتورة غير موجودة');
@@ -485,6 +486,42 @@ async function openSaleReturn(saleId){
 
   const items=q.data||[];
   if(!items.length)throw new Error('الفاتورة لا تحتوي على أصناف');
+
+  // جلب تكلفة البيع الأصلية من حركات المخزون
+  const movementQuery=await db.from('stock_movements')
+   .select('product_id,quantity_out,unit_cost')
+   .eq('organization_id',orgId)
+   .eq('movement_type','sale')
+   .eq('notes','Sale invoice: '+saleId);
+
+  if(movementQuery.error)throw movementQuery.error;
+
+  const costByProduct={};
+  for(const movement of movementQuery.data||[]){
+   const id=movement.product_id;
+   if(!id)continue;
+   if(!costByProduct[id])costByProduct[id]={qty:0,cost:0};
+
+   const movementQty=Number(movement.quantity_out||0);
+   const movementCost=Number(movement.unit_cost||0);
+
+   costByProduct[id].qty+=movementQty;
+   costByProduct[id].cost+=movementQty*movementCost;
+  }
+
+  // التأكد من وجود تكلفة تاريخية تغطي أصناف الفاتورة
+  const soldByProduct={};
+  for(const item of items){
+   if(!item.product_id)continue;
+   soldByProduct[item.product_id]=
+    (soldByProduct[item.product_id]||0)+Number(item.quantity||0);
+  }
+
+  for(const [productId,soldQty] of Object.entries(soldByProduct)){
+   const history=costByProduct[productId];
+   if(!history||history.qty+0.001<soldQty)
+    throw new Error('تعذر العثور على تكلفة البيع الأصلية لأحد الأصناف. لم يتم إنشاء المرتجع');
+  }
 
   const selected=[];
   for(const item of items){
@@ -503,9 +540,16 @@ async function openSaleReturn(saleId){
    if(qty===0)continue;
 
    const originalQty=Number(item.quantity);
+   if(originalQty<=0)throw new Error('كمية الصنف الأصلية غير صحيحة');
+
    const price=Number(item.unit_price||0);
    const discount=Number(item.discount||0)*(qty/originalQty);
-   const unitCost=Number(item.unit_cost??product?.purchase_price??0);
+
+   // متوسط التكلفة التاريخية لحركات هذا الصنف في الفاتورة
+   const history=item.product_id?costByProduct[item.product_id]:null;
+   const unitCost=history&&history.qty>0
+    ?history.cost/history.qty:0;
+
    const lineTotal=Math.max(0,qty*price-discount);
 
    selected.push({
@@ -537,7 +581,10 @@ async function openSaleReturn(saleId){
 
   let method='cash';
   if(refund>0){
-   const m=prompt('طريقة رد المبلغ:\n cash = نقدي\n visa = فيزا\n bank = تحويل','cash');
+   const m=prompt(
+    'طريقة رد المبلغ:\n cash = نقدي\n visa = فيزا\n bank = تحويل',
+    'cash'
+   );
    if(m===null)return;
    method=m.trim().toLowerCase();
    if(!['cash','visa','bank'].includes(method))
@@ -581,14 +628,23 @@ async function openSaleReturn(saleId){
     .update({status:'posted'})
     .eq('id',returnId)
     .eq('organization_id',orgId)
-    .eq('status','draft');
+    .eq('status','draft')
+    .select('id,status')
+    .single();
 
    if(posted.error)throw posted.error;
+   if(posted.data?.status!=='posted')
+    throw new Error('لم يتم ترحيل المرتجع');
   }catch(e){
-   await db.from('sale_returns').delete()
-    .eq('id',returnId)
+   await db.from('sale_return_items')
+    .delete().eq('sale_return_id',returnId)
+    .eq('organization_id',orgId);
+
+   await db.from('sale_returns')
+    .delete().eq('id',returnId)
     .eq('organization_id',orgId)
     .eq('status','draft');
+
    throw e;
   }
 
