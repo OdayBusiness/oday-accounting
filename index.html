@@ -659,6 +659,89 @@ async function openSaleReturn(saleId){
 }
 window.openSaleReturn=openSaleReturn;
 
+async function openSalePayment(saleId){
+ const sale=(cache.sales||[]).find(x=>x.id===saleId);
+ if(!sale)return toast('الفاتورة غير موجودة');
+
+ if(sale.status!=='posted')
+  return toast('لا يمكن تحصيل دفعة لفاتورة غير مرحلة');
+
+ if(!sale.customer_id)
+  return toast('يجب ربط الفاتورة بعميل قبل تحصيل دفعة لاحقة');
+
+ try{
+  const returns=await db.from('sale_returns')
+   .select('total,refund_amount')
+   .eq('sale_id',saleId)
+   .eq('organization_id',orgId)
+   .eq('status','posted');
+
+  if(returns.error)throw returns.error;
+
+  const returned=(returns.data||[]).reduce((s,r)=>s+Number(r.total||0),0);
+  const refunded=(returns.data||[]).reduce((s,r)=>s+Number(r.refund_amount||0),0);
+
+  const remaining=Math.max(0,
+   Number(sale.total||0)-returned-
+   (Number(sale.paid||0)-refunded)
+  );
+
+  if(remaining<=0.001)
+   return toast('الفاتورة مسددة بالكامل ولا يوجد مبلغ متبقٍ');
+
+  const amountText=prompt(
+   'المبلغ المتبقي: '+money(remaining)+'\nأدخل مبلغ الدفعة:'
+  );
+  if(amountText===null)return;
+
+  const amount=Number(amountText.trim().replace(',','.'));
+  if(!Number.isFinite(amount)||amount<=0)
+   return toast('أدخل مبلغاً صحيحاً');
+
+  if(amount>remaining+0.001)
+   return toast('المبلغ أكبر من الرصيد المتبقي');
+
+  const methodText=prompt(
+   'طريقة الدفع:\nاكتب: نقدي أو فيزا أو تحويل',
+   'نقدي'
+  );
+  if(methodText===null)return;
+
+  const methods={
+   'نقدي':'cash',
+   'فيزا':'visa',
+   'تحويل':'bank',
+   'cash':'cash',
+   'visa':'visa',
+   'bank':'bank'
+  };
+  const paymentMethod=methods[methodText.trim().toLowerCase()];
+
+  if(!paymentMethod)
+   return toast('طريقة الدفع غير صحيحة');
+
+  const saved=await db.from('sale_payments').insert({
+   organization_id:orgId,
+   sale_id:saleId,
+   customer_id:sale.customer_id,
+   payment_date:new Date().toISOString().slice(0,10),
+   payment_method:paymentMethod,
+   amount:amount
+  });
+
+  if(saved.error)throw saved.error;
+
+  toast('تم تسجيل الدفعة وترحيل قيدها المحاسبي بنجاح');
+  await load('sales');
+  await refreshType('sales');
+  await refreshDashboard();
+
+ }catch(e){
+  toast('تعذر تسجيل الدفعة: '+e.message);
+ }
+}
+window.openSalePayment=openSalePayment;
+
  async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
  if(!record)return;
