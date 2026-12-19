@@ -449,30 +449,24 @@ window.removeRow=removeRow;
  
 
 
-async function removeInvoiceRow(type,id){
+async function cancelInvoiceRow(type,id){
  if(!['sales','purchases'].includes(type))return;
- if(!confirm('حذف الفاتورة وبنودها وعكس أثرها على المخزون؟'))return;
- const isSale=type==='sales',table=type,itemsTable=isSale?'sale_items':'purchase_items',fk=isSale?'sale_id':'purchase_id';
- let changed=[],movementIds=[];
+ const kind=type==='sales'?'المبيعات':'المشتريات';
+ if(!confirm('تأكيد إلغاء فاتورة '+kind+'؟ سيتم إنشاء قيد عكسي وإرجاع أثر المخزون دون حذف الفاتورة.'))return;
  try{
-  const h=await db.from(table).select('invoice_number,invoice_date').eq('id',id).eq('organization_id',orgId).single();if(h.error)throw h.error;
-  const q=await db.from(itemsTable).select('product_id,quantity,unit_price,description').eq(fk,id).eq('organization_id',orgId);if(q.error)throw q.error;
-  const grouped={};for(const line of(q.data||[])){if(line.product_id)grouped[line.product_id]=(grouped[line.product_id]||0)+Number(line.quantity||0)}
-  const products=cache.products||[];
-  if(!isSale){for(const [pid,qty] of Object.entries(grouped)){const p=products.find(x=>x.id===pid);if(!p||Number(p.quantity||0)<qty)throw new Error('لا يمكن حذف فاتورة الشراء لأن المخزون الحالي أقل من الكمية التي ستُخصم للصنف '+(p?.name||''));}}
-    const reverse=(q.data||[]).filter(x=>x.product_id).map(x=>({organization_id:orgId,product_id:x.product_id,movement_date:today(),movement_type:isSale?'sale_return':'purchase_return',quantity_in:isSale?Number(x.quantity):0,quantity_out:isSale?0:Number(x.quantity),unit_cost:Number(x.unit_price||0),notes:'عكس حذف فاتورة '+(isSale?'مبيعات ':'مشتريات ')+h.data.invoice_number}));
-  if(reverse.length){const mr=await db.from('stock_movements').insert(reverse).select('id');if(mr.error)throw mr.error;movementIds=(mr.data||[]).map(x=>x.id)}
-  for(const [pid,qty] of Object.entries(grouped)){const p=products.find(x=>x.id===pid),old=Number(p.quantity||0),next=old+(isSale?qty:-qty);const u=await db.from('products').update({quantity:next}).eq('id',pid).eq('organization_id',orgId);if(u.error)throw u.error;changed.push({id:pid,old});p.quantity=next}
-  const di=await db.from(itemsTable).delete().eq(fk,id).eq('organization_id',orgId);if(di.error)throw di.error;
-  const dh=await db.from(table).delete().eq('id',id).eq('organization_id',orgId);if(dh.error)throw dh.error;
-  toast('تم حذف الفاتورة وعكس حركتها على المخزون');await refreshType(type);await load('products');await refreshType('products');await refreshDashboard();
+  const result=await db.rpc('oday_cancel_invoice',{p_invoice_type:type,p_invoice_id:id});
+  if(result.error)throw result.error;
+  toast('تم إلغاء الفاتورة وإنشاء القيد العكسي بنجاح');
+  await refreshType(type);
+  await load('products');
+  renderRows('products');
+  await refreshDashboard();
+  if(typeof loadJournalEntries==='function')await loadJournalEntries();
  }catch(err){
-  for(const p of changed.reverse()){await db.from('products').update({quantity:p.old}).eq('id',p.id).eq('organization_id',orgId);const c=(cache.products||[]).find(x=>x.id===p.id);if(c)c.quantity=p.old;}
-  if(movementIds.length)await db.from('stock_movements').delete().in('id',movementIds).eq('organization_id',orgId);
-  toast('تعذر حذف الفاتورة: '+err.message)
+  toast('تعذر إلغاء الفاتورة: '+(err?.message||'خطأ غير معروف'));
  }
 }
-window.removeInvoiceRow=removeInvoiceRow;
+window.cancelInvoiceRow=cancelInvoiceRow;
  
 
 async function openSaleReturn(saleId){
