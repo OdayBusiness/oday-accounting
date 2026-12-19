@@ -1100,6 +1100,9 @@ function addInvoiceLine(line=null){
    tr.querySelector('.inv-desc').value=p.name;
    tr.querySelector('.inv-price').value=Number(invoiceKind==='sales'?p.sale_price:p.purchase_price)||0;
   }
+  if(invoiceKind==='sales'){
+   $('saleBarcodeInput').value=p?String(p.barcode||''):'';
+  }
   updateInvoiceTotals();
  };
  tr.querySelectorAll('input').forEach(x=>x.oninput=updateInvoiceTotals);
