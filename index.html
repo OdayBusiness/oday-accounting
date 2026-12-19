@@ -434,7 +434,7 @@ async function loadCustomerBalances(){
   balances[c.id]=Number(c.opening_balance||0);
  });
 
- (sales.data||[]).filter(s=>s.status==='posted').forEach(s=>{
+ (sales.data||[]).filter(s=>s.status!=='cancelled').forEach(s=>{
   if(!s.customer_id)return;
   balances[s.customer_id]=(balances[s.customer_id]||0)
    +Number(s.total||0)-Number(s.paid||0);
