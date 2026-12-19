@@ -559,7 +559,29 @@ async function openSaleReturn(saleId){
 
   const items=q.data||[];
   if(!items.length)throw new Error('الفاتورة لا تحتوي على أصناف');
+   const previousReturns=await db.from('sale_returns')
+    .select('id')
+    .eq('sale_id',saleId)
+    .eq('organization_id',orgId)
+    .eq('status','posted');
 
+   if(previousReturns.error)throw previousReturns.error;
+
+   const returnedQtyByItem={};
+   const returnIds=(previousReturns.data||[]).map(x=>x.id);
+
+   if(returnIds.length){
+    const returnItems=await db.from('sale_return_items')
+     .select('sale_item_id,quantity')
+     .in('sale_return_id',returnIds);
+
+    if(returnItems.error)throw returnItems.error;
+
+    for(const x of returnItems.data||[]){
+     returnedQtyByItem[x.sale_item_id]=
+      (returnedQtyByItem[x.sale_item_id]||0)+Number(x.quantity||0);
+    }
+   }
   // جلب تكلفة البيع الأصلية من حركات المخزون
   const movementQuery=await db.from('stock_movements')
    .select('product_id,quantity_out,unit_cost')
@@ -607,8 +629,11 @@ async function openSaleReturn(saleId){
    if(answer===null)return;
 
    const qty=Number(answer);
-   if(!Number.isFinite(qty)||qty<0||qty>Number(item.quantity))
-    throw new Error('كمية المرتجع غير صحيحة');
+const alreadyReturned=returnedQtyByItem[item.id]||0;
+const remainingQty=Number(item.quantity)-alreadyReturned;
+
+if(!Number.isFinite(qty)||qty<0||qty>remainingQty)
+ throw new Error('الكمية تتجاوز الكمية المتبقية بعد المرتجعات السابقة');
 
    if(qty===0)continue;
 
