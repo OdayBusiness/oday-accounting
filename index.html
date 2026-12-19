@@ -673,9 +673,33 @@ if(!Number.isFinite(qty)||qty<0||qty>remainingQty)
   );
   if(refundText===null)return;
 
-  const refund=Number(refundText);
-  if(!Number.isFinite(refund)||refund<0||refund>total)
-   throw new Error('مبلغ الاسترداد غير صحيح');
+const refund=Number(refundText);
+
+const payments=await db.from('sale_payments')
+ .select('amount')
+ .eq('sale_id',saleId)
+ .eq('organization_id',orgId);
+
+if(payments.error)throw payments.error;
+
+const previousRefunds=await db.from('sale_returns')
+ .select('refund_amount')
+ .eq('sale_id',saleId)
+ .eq('organization_id',orgId)
+ .eq('status','posted');
+
+if(previousRefunds.error)throw previousRefunds.error;
+
+const collected=Number(sale.paid||0)+
+ (payments.data||[]).reduce((s,p)=>s+Number(p.amount||0),0);
+
+const alreadyRefunded=(previousRefunds.data||[])
+ .reduce((s,r)=>s+Number(r.refund_amount||0),0);
+
+const availableRefund=Math.max(0,collected-alreadyRefunded);
+
+if(!Number.isFinite(refund)||refund<0||refund>total||refund>availableRefund)
+ throw new Error('مبلغ الاسترداد يتجاوز المبلغ المتاح الذي قبضته من العميل: '+money(availableRefund));
 
   let method='cash';
   if(refund>0){
