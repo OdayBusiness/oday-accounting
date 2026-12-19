@@ -217,7 +217,7 @@
     </div>
    </div>
    <div class="line-actions" style="justify-content:space-between;margin-top:16px"><b>بنود الفاتورة</b><button type="button" class="secondary" id="addInvoiceLine">＋ إضافة صنف</button></div>
-   <div class="field" id="saleBarcodeWrap" style="display:none;margin-top:12px"><label>مسح الباركود أو كتابة رقمه</label><input id="saleBarcodeInput" type="text" inputmode="numeric" placeholder="امسح الباركود ثم اضغط Enter"></div>
+<div class="field" id="saleBarcodeWrap" style="display:none;margin-top:12px"><label>مسح الباركود أو كتابة رقمه</label><div style="display:flex;gap:8px"><input id="saleBarcodeInput" type="text" inputmode="numeric" placeholder="اكتب رقم الباركود" style="flex:1"><button type="button" id="addSaleBarcode">إضافة الصنف</button></div></div>
    <div class="table-wrap"><table class="journal-lines"><thead><tr><th>الصنف</th><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>الإجمالي</th><th></th></tr></thead><tbody id="invoiceLines"></tbody></table></div>
    <div class="form-grid" style="margin-top:12px">
     <div class="field"><label>الخصم الإضافي على الفاتورة</label><input id="invDiscount" type="number" min="0" step="0.01" value="0"></div>
@@ -1121,9 +1121,7 @@ function updateInvoiceTotals(){
  return {lines,subtotal,discount:lineDiscount+extra,total,paid};
 }
 $('addInvoiceLine').onclick=addInvoiceLine;
- $('saleBarcodeInput').addEventListener('keydown',e=>{
- if(e.key!=='Enter')return;
- e.preventDefault();
+ function processSaleBarcode(){
  const code=$('saleBarcodeInput').value.trim();
  if(!code)return;
  const p=(cache.products||[]).find(x=>String(x.barcode||'').trim()===code);
@@ -1149,7 +1147,15 @@ $('addInvoiceLine').onclick=addInvoiceLine;
  $('saleBarcodeInput').value='';
  $('saleBarcodeInput').focus();
  toast('تمت إضافة '+p.name);
+}
+$('addSaleBarcode').onclick=processSaleBarcode;
+$('saleBarcodeInput').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){
+  e.preventDefault();
+  processSaleBarcode();
+ }
 });
+
 $('invDiscount').oninput=updateInvoiceTotals;
 $('invPaid').oninput=updateInvoiceTotals;
 $('cancelInvoice').onclick=()=>$('invoiceModal').classList.remove('open');
