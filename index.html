@@ -1121,33 +1121,52 @@ function updateInvoiceTotals(){
  return {lines,subtotal,discount:lineDiscount+extra,total,paid};
 }
 $('addInvoiceLine').onclick=addInvoiceLine;
- function processSaleBarcode(){
+ 
+function processSaleBarcode(){
  const code=$('saleBarcodeInput').value.trim();
  if(!code)return;
+
  const p=(cache.products||[]).find(x=>String(x.barcode||'').trim()===code);
+
  if(!p){
   toast('الباركود غير مسجل لأي صنف');
   $('saleBarcodeInput').select();
   return;
  }
- const row=[...$('invoiceLines').querySelectorAll('tr')].find(tr=>tr.querySelector('.inv-product').value===p.id);
- if(row){
-  const q=row.querySelector('.inv-qty');
+
+ const rows=[...$('invoiceLines').querySelectorAll('tr')];
+ const existingRow=rows.find(tr=>tr.querySelector('.inv-product').value===p.id);
+
+ if(existingRow){
+  const q=existingRow.querySelector('.inv-qty');
   q.value=Number(q.value||0)+1;
  }else{
-  addInvoiceLine({
-   product_id:p.id,
-   description:p.name,
-   quantity:1,
-   unit_price:Number(p.sale_price||0),
-   discount:0
-  });
+  const emptyRow=rows.find(tr=>!tr.querySelector('.inv-product').value);
+
+  if(emptyRow){
+   const product=emptyRow.querySelector('.inv-product');
+   product.value=p.id;
+   emptyRow.querySelector('.inv-desc').value=p.name;
+   emptyRow.querySelector('.inv-qty').value=1;
+   emptyRow.querySelector('.inv-price').value=Number(p.sale_price||0);
+   emptyRow.querySelector('.inv-discount').value=0;
+  }else{
+   addInvoiceLine({
+    product_id:p.id,
+    description:p.name,
+    quantity:1,
+    unit_price:Number(p.sale_price||0),
+    discount:0
+   });
+  }
  }
+
  updateInvoiceTotals();
  $('saleBarcodeInput').value='';
  $('saleBarcodeInput').focus();
  toast('تمت إضافة '+p.name);
 }
+
 $('addSaleBarcode').onclick=processSaleBarcode;
 $('saleBarcodeInput').addEventListener('keydown',e=>{
  if(e.key==='Enter'){
