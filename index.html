@@ -413,9 +413,31 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
 
 async function load(type){
  const d=defs[type];
- const {data,error}=await db.from(d.table).select('*').eq('organization_id',orgId).order('created_at',{ascending:false});
+ const {data,error}=await db.from(d.table)
+  .select('*')
+  .eq('organization_id',orgId)
+  .order('created_at',{ascending:false});
+
  if(error)throw error;
  cache[type]=data||[];
+
+ if(type==='sales'){
+  const [payments,returns]=await Promise.all([
+   db.from('sale_payments')
+    .select('sale_id,amount')
+    .eq('organization_id',orgId),
+   db.from('sale_returns')
+    .select('sale_id,total,refund_amount,receivable_reduction,status')
+    .eq('organization_id',orgId)
+  ]);
+
+  if(payments.error)throw payments.error;
+  if(returns.error)throw returns.error;
+
+  cache.salePayments=payments.data||[];
+  cache.saleReturns=returns.data||[];
+ }
+
  return cache[type];
 }
 async function loadCustomerBalances(){
@@ -458,7 +480,24 @@ async function loadCustomerBalances(){
 
  cache.customerBalances=balances;
 }
+ 
 function cell(v){return esc(v??'—')}
+function saleRemaining(r){
+ const payments=(cache.salePayments||[])
+  .filter(p=>p.sale_id===r.id)
+  .reduce((sum,p)=>sum+Number(p.amount||0),0);
+
+ const returns=(cache.saleReturns||[])
+  .filter(x=>x.sale_id===r.id&&x.status==='posted')
+  .reduce((sum,x)=>sum+Number(x.receivable_reduction||0),0);
+
+ return Math.max(0,
+  Number(r.total||0)-
+  Number(r.paid||0)-
+  payments-
+  returns
+ );
+}
 
 function renderRows(type){
  const rows=cache[type]||[],el=$('rows-'+type);
