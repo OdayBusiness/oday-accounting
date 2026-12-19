@@ -418,7 +418,46 @@ async function load(type){
  cache[type]=data||[];
  return cache[type];
 }
+async function loadCustomerBalances(){
+ const [sales,payments,returns]=await Promise.all([
+  db.from('sales').select('id,customer_id,total,paid,status').eq('organization_id',orgId),
+  db.from('sale_payments').select('sale_id,customer_id,amount').eq('organization_id',orgId),
+  db.from('sale_returns').select('sale_id,receivable_reduction,status').eq('organization_id',orgId)
+ ]);
 
+ if(sales.error)throw sales.error;
+ if(payments.error)throw payments.error;
+ if(returns.error)throw returns.error;
+
+ const balances={};
+ (cache.customers||[]).forEach(c=>{
+  balances[c.id]=Number(c.opening_balance||0);
+ });
+
+ (sales.data||[]).filter(s=>s.status==='posted').forEach(s=>{
+  if(!s.customer_id)return;
+  balances[s.customer_id]=(balances[s.customer_id]||0)
+   +Number(s.total||0)-Number(s.paid||0);
+ });
+
+ (payments.data||[]).forEach(p=>{
+  if(!p.customer_id)return;
+  balances[p.customer_id]=(balances[p.customer_id]||0)
+   -Number(p.amount||0);
+ });
+
+ const salesById={};
+ (sales.data||[]).forEach(s=>salesById[s.id]=s.customer_id);
+
+ (returns.data||[]).filter(r=>r.status==='posted').forEach(r=>{
+  const customerId=salesById[r.sale_id];
+  if(!customerId)return;
+  balances[customerId]=(balances[customerId]||0)
+   -Number(r.receivable_reduction||0);
+ });
+
+ cache.customerBalances=balances;
+}
 function cell(v){return esc(v??'—')}
 
 function renderRows(type){
@@ -426,7 +465,7 @@ function renderRows(type){
  if(!el)return;
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
- customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
+ customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money((cache.customerBalances||{})[r.id]??r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
  suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
@@ -1267,7 +1306,12 @@ $('invoiceForm').onsubmit=async e=>{
  }
 };
 
-async function refreshType(type){await load(type);renderRows(type)}
+async function refreshType(type){
+ await load(type);
+ if(type==='customers')await loadCustomerBalances();
+ renderRows(type);
+}
+
 async function safeLoad(type){
  try{await refreshType(type)}
  catch(e){toast('مشكلة في '+type+': '+e.message);const el=$('rows-'+type);if(el)el.innerHTML=`<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`}
