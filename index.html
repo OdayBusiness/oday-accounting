@@ -863,6 +863,71 @@ async function openSalePayment(saleId){
  }
 }
 window.openSalePayment=openSalePayment;
+ async function openSalePayments(saleId){
+ try{
+  const result=await db.from('sale_payments')
+   .select('id,payment_number,payment_date,payment_method,amount,status')
+   .eq('sale_id',saleId)
+   .eq('organization_id',orgId)
+   .order('payment_date',{ascending:true});
+
+  if(result.error)throw result.error;
+
+  const payments=result.data||[];
+
+  if(!payments.length)
+   return alert('لا توجد دفعات مسجلة لهذه الفاتورة');
+
+  const lines=payments.map((p,i)=>
+   (i+1)+') '+(p.payment_number||'دفعة')+
+   ' | '+p.payment_date+
+   ' | '+p.payment_method+
+   ' | '+money(p.amount)+
+   ' | '+(p.status==='posted'?'مرحّلة':'معكوسة')
+  );
+
+  const choice=prompt(
+   'دفعات الفاتورة:\n\n'+lines.join('\n')+
+   '\n\nأدخل رقم الدفعة التي تريد عكسها، أو اضغط إلغاء للرجوع:'
+  );
+
+  if(choice===null)return;
+
+  const index=Number(choice)-1;
+  if(!Number.isInteger(index)||index<0||index>=payments.length)
+   return toast('رقم الدفعة غير صحيح');
+
+  const payment=payments[index];
+
+  if(payment.status!=='posted')
+   return toast('هذه الدفعة معكوسة مسبقاً');
+
+  if(!confirm('هل تريد عكس الدفعة بمبلغ '+money(payment.amount)+'؟'))
+   return;
+
+  const reason=prompt('اكتب سبب عكس الدفعة:');
+  if(reason===null)return;
+  if(!reason.trim())
+   return toast('يجب كتابة سبب العكس');
+
+  const reversed=await db.rpc('oday_reverse_sale_payment',{
+   p_payment_id:payment.id,
+   p_reason:reason.trim()
+  });
+
+  if(reversed.error)throw reversed.error;
+
+  toast('تم عكس الدفعة والقيد المحاسبي بنجاح');
+
+  await load('sales');
+  await refreshType('sales');
+  await refreshDashboard();
+
+ }catch(e){
+  toast('تعذر عرض أو عكس الدفعة: '+e.message);
+ }
+}
+window.openSalePayments=openSalePayments;
 
  async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
