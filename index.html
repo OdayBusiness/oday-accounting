@@ -504,7 +504,7 @@ function renderRows(type){
  if(!el)return;
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
- customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
+ customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openCustomerStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
  suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
@@ -2233,7 +2233,244 @@ $('refresh').onclick=async function(){
  });
 })();
 /* ================= END BALANCE SHEET ================= */
+/* ========== كشف حساب العميل ========== */
+async function openCustomerStatement(customerId){
+ const customer=(cache.customers||[]).find(c=>c.id===customerId);
+ if(!customer)return toast('العميل غير موجود');
 
+ const escS=v=>String(v??'—').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+
+ const fmtS=v=>Number(v||0).toLocaleString('en-US',{
+  minimumFractionDigits:2,maximumFractionDigits:2
+ });
+
+ const old=document.getElementById('customerStatementModal');
+ if(old)old.remove();
+
+ const modal=document.createElement('div');
+ modal.id='customerStatementModal';
+ modal.style.cssText='position:fixed;inset:0;background:#0c1730aa;z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
+
+ modal.innerHTML=`
+ <div style="background:white;width:min(1000px,100%);max-height:94vh;overflow:auto;border-radius:16px;padding:20px;direction:rtl">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h2 style="margin:0">كشف حساب العميل: ${escS(customer.name)}</h2>
+   <button id="closeCustomerStatement" class="secondary">إغلاق</button>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+   <label>من تاريخ <input type="date" id="customerStatementFrom"></label>
+   <label>إلى تاريخ <input type="date" id="customerStatementTo" value="${today()}"></label>
+   <button id="runCustomerStatement" class="primary">عرض الكشف</button>
+   <button id="printCustomerStatement" class="secondary">طباعة الكشف</button>
+  </div>
+
+  <div id="customerStatementResult">جاري تحميل كشف الحساب...</div>
+ </div>`;
+
+ document.body.appendChild(modal);
+
+ modal.querySelector('#closeCustomerStatement').onclick=()=>modal.remove();
+
+ const result=modal.querySelector('#customerStatementResult');
+
+ async function run(){
+  result.innerHTML='جاري تحميل الحركات...';
+
+  try{
+   const from=modal.querySelector('#customerStatementFrom').value;
+   const to=modal.querySelector('#customerStatementTo').value;
+
+   if(from&&to&&from>to)
+    throw new Error('تاريخ البداية أكبر من تاريخ النهاية');
+
+   const [salesRes,paymentsRes]=await Promise.all([
+    db.from('sales')
+     .select('id,invoice_number,invoice_date,total,paid,status')
+     .eq('organization_id',orgId)
+     .eq('customer_id',customerId),
+
+    db.from('sale_payments')
+     .select('sale_id,customer_id,amount,payment_date,payment_method')
+     .eq('organization_id',orgId)
+     .eq('customer_id',customerId)
+   ]);
+
+   if(salesRes.error)throw salesRes.error;
+   if(paymentsRes.error)throw paymentsRes.error;
+
+   const sales=(salesRes.data||[]).filter(s=>s.status!=='cancelled');
+   const saleIds=sales.map(s=>s.id);
+
+   let returns=[];
+
+   if(saleIds.length){
+    const returnsRes=await db.from('sale_returns')
+     .select('sale_id,return_number,return_date,receivable_reduction,status')
+     .eq('organization_id',orgId)
+     .in('sale_id',saleIds)
+     .eq('status','posted');
+
+    if(returnsRes.error)throw returnsRes.error;
+    returns=returnsRes.data||[];
+   }
+
+   const movements=[];
+
+   sales.forEach(s=>{
+    movements.push({
+     date:s.invoice_date,
+     number:s.invoice_number,
+     description:'فاتورة مبيعات',
+     debit:Number(s.total||0)-Number(s.paid||0),
+     credit:0
+    });
+   });
+
+   (paymentsRes.data||[]).forEach(p=>{
+    movements.push({
+     date:p.payment_date,
+     number:'',
+     description:'دفعة من العميل - '+(p.payment_method||''),
+     debit:0,
+     credit:Number(p.amount||0)
+    });
+   });
+
+   returns.forEach(r=>{
+    movements.push({
+     date:r.return_date,
+     number:r.return_number,
+     description:'تخفيض ذمة العميل بسبب مرتجع مبيعات',
+     debit:0,
+     credit:Number(r.receivable_reduction||0)
+    });
+   });
+
+   movements.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+
+   const openingBase=Number(customer.opening_balance||0);
+
+   const before=movements.filter(m=>
+    from&&m.date&&m.date<from
+   );
+
+   const period=movements.filter(m=>
+    (!from||!m.date||m.date>=from)&&
+    (!to||!m.date||m.date<=to)
+   );
+
+   let openingBalance=openingBase;
+
+   before.forEach(m=>{
+    openingBalance+=Number(m.debit||0)-Number(m.credit||0);
+   });
+
+   let balance=openingBalance;
+
+   const totalDebit=period.reduce((s,m)=>s+Number(m.debit||0),0);
+   const totalCredit=period.reduce((s,m)=>s+Number(m.credit||0),0);
+
+   const rows=period.map(m=>{
+    balance+=Number(m.debit||0)-Number(m.credit||0);
+
+    return `<tr>
+     <td>${escS(m.date)}</td>
+     <td>${escS(m.number)}</td>
+     <td>${escS(m.description)}</td>
+     <td>${fmtS(m.debit)}</td>
+     <td>${fmtS(m.credit)}</td>
+     <td>${fmtS(Math.abs(balance))} ${balance<0?'دائن':'مدين'}</td>
+    </tr>`;
+   }).join('');
+
+   result.innerHTML=`
+    <div id="customerStatementPrintable">
+     <h3>ODAY ACCOUNTING</h3>
+     <h3>كشف حساب: ${escS(customer.name)}</h3>
+     <p>من ${from||'البداية'} إلى ${to||'اليوم'}</p>
+
+     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0">
+      <div style="background:#f3f6fb;padding:12px;border-radius:10px">
+       الرصيد الافتتاحي
+       <h3>${fmtS(Math.abs(openingBalance))} ${openingBalance<0?'دائن':'مدين'}</h3>
+      </div>
+      <div style="background:#f3f6fb;padding:12px;border-radius:10px">
+       إجمالي المدين
+       <h3>${fmtS(totalDebit)}</h3>
+      </div>
+      <div style="background:#f3f6fb;padding:12px;border-radius:10px">
+       إجمالي الدائن
+       <h3>${fmtS(totalCredit)}</h3>
+      </div>
+      <div style="background:#e8f8f1;padding:12px;border-radius:10px">
+       الرصيد الختامي
+       <h3>${fmtS(Math.abs(balance))} ${balance<0?'دائن':'مدين'}</h3>
+      </div>
+     </div>
+
+     <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:650px">
+       <thead>
+        <tr style="background:#101a32;color:white">
+         <th>التاريخ</th>
+         <th>المرجع</th>
+         <th>البيان</th>
+         <th>مدين</th>
+         <th>دائن</th>
+         <th>الرصيد</th>
+        </tr>
+       </thead>
+       <tbody>
+        ${rows||'<tr><td colspan="6">لا توجد حركات</td></tr>'}
+       </tbody>
+      </table>
+     </div>
+    </div>`;
+
+  }catch(e){
+   result.innerHTML='<p style="color:#c0392b">تعذر تحميل الكشف: '+escS(e.message)+'</p>';
+  }
+ }
+
+ modal.querySelector('#runCustomerStatement').onclick=run;
+
+ modal.querySelector('#printCustomerStatement').onclick=()=>{
+  const printable=modal.querySelector('#customerStatementPrintable');
+  if(!printable)return toast('اعرض الكشف أولاً');
+
+  const win=window.open('','_blank');
+  if(!win)return toast('اسمح بفتح النوافذ للطباعة');
+
+  win.document.write(`
+   <!DOCTYPE html>
+   <html lang="ar" dir="rtl">
+   <head>
+    <meta charset="UTF-8">
+    <title>كشف حساب العميل</title>
+    <style>
+     body{font-family:Arial;padding:25px}
+     table{width:100%;border-collapse:collapse}
+     th,td{border:1px solid #ddd;padding:9px;text-align:right}
+     th{background:#101a32;color:white}
+    </style>
+   </head>
+   <body>${printable.innerHTML}</body>
+   </html>
+  `);
+
+  win.document.close();
+  win.focus();
+  win.print();
+ };
+
+ run();
+}
+
+window.openCustomerStatement=openCustomerStatement;
+/* ========== نهاية كشف حساب العميل ========== */
 </script>
 </body>
 </html>
