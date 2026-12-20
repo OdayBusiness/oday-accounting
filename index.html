@@ -504,7 +504,7 @@ function renderRows(type){
  if(!el)return;
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
- customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>$money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
+ customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
  suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
