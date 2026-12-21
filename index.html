@@ -2418,13 +2418,21 @@ async function openCustomerStatement(customerId){
    });
 
    returns.forEach(r=>{
+
     movements.push({
+
      date:r.return_date,
+
      number:r.return_number,
-     description:'تخفيض ذمة العميل بسبب مرتجع مبيعات',
+
+     description:'مرتجع مبيعات - تم رد '+fmtS(r.refund_amount)+' شيكل نقداً',
+
      debit:0,
-     credit:Number(r.receivable_reduction||0)
+
+     credit:0
+
     });
+
    });
 
    movements.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
