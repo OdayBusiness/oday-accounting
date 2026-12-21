@@ -2526,24 +2526,6 @@ result.innerHTML=`
      </div>
 
     </div>`;
-     <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;min-width:650px">
-       <thead>
-        <tr style="background:#101a32;color:white">
-         <th>التاريخ</th>
-         <th>المرجع</th>
-         <th>البيان</th>
-         <th>مدين</th>
-         <th>دائن</th>
-         <th>الرصيد</th>
-        </tr>
-       </thead>
-       <tbody>
-        ${rows||'<tr><td colspan="6">لا توجد حركات</td></tr>'}
-       </tbody>
-      </table>
-     </div>
-    </div>`;
 
   }catch(e){
    result.innerHTML='<p style="color:#c0392b">تعذر تحميل الكشف: '+escS(e.message)+'</p>';
