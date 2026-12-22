@@ -923,13 +923,12 @@ window.openSalePayment=openSalePayment;
  }
 }
 window.openSalePayments=openSalePayments;
-
- async function editRow(type,id){
+async function editRow(type,id){
  const record=(cache[type]||[]).find(x=>x.id===id);
  if(!record)return;
-  if(type==='sales')return openInvoiceModal('sales',record);
-if(type==='purchases'){toast('تعديل فواتير المشتريات غير متاح حالياً');return}
- await openModal(type,record)
+ if(type==='sales')return openInvoiceModal('sales',record);
+ if(type==='purchases')return openInvoiceModal('purchases',record);
+ await openModal(type,record);
 }
 window.editRow=editRow;
 
@@ -1228,7 +1227,7 @@ async function openInvoiceModal(type,record=null){
  invoiceLines=[];
  const isSale=type==='sales';
 
- $('invoiceTitle').textContent=record?'تعديل فاتورة مبيعات':isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
+ $('invoiceTitle').textContent=record?(isSale?'تعديل فاتورة مبيعات':'تعديل فاتورة مشتريات'):isSale?'فاتورة مبيعات جديدة':'فاتورة مشتريات جديدة';
  $('invPartyLabel').textContent=isSale?'العميل':'المورد';
  $('invParty').innerHTML='<option value="">'+(isSale?'عميل نقدي / بدون عميل':'اختر المورد')+'</option>'+(cache[isSale?'customers':'suppliers']||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
 
