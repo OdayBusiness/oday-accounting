@@ -824,13 +824,18 @@ async function openSupplierStatement(supplierId){
       </thead>
       <tbody>
        ${rows.length?rows.map(r=>{
-        const typeLabels={
+    const typeLabels={
+
          purchase:'فاتورة مشتريات',
-         payment:'دفعة للمورد',
+
+         initial_payment:'دفعة عند إصدار الفاتورة',
+
+         payment:'سند دفع للمورد',
+
          receipt:'سند قبض من المورد',
-         purchase_return:'مرتجع مشتريات',
-         supplier_payment:'سند دفع للمورد',
-         supplier_receipt:'سند قبض من المورد'
+
+         purchase_return:'مرتجع مشتريات'
+
         };
         let movementLabel=typeLabels[r.movement_type]||r.movement_type||'حركة أخرى';
         if(String(r.description||'').includes('عكس سند')){
