@@ -812,8 +812,10 @@ async function openSupplierStatement(supplierId){
     <div class="table-wrap">
      <table>
       <thead>
+     
        <tr>
         <th>التاريخ</th>
+        <th>نوع الحركة</th>
         <th>البيان</th>
         <th>مدين</th>
         <th>دائن</th>
@@ -821,18 +823,34 @@ async function openSupplierStatement(supplierId){
        </tr>
       </thead>
       <tbody>
-       ${rows.length?rows.map(r=>`
-        <tr>
-         <td>${cell(r.movement_date)}</td>
-         <td>${cell(r.description)}</td>
-         <td>${money(r.debit)}</td>
-         <td>${money(r.credit)}</td>
-         <td>${money(r.running_balance)}</td>
-        </tr>
-       `).join(''):`<tr><td colspan="5" class="empty">
+       ${rows.length?rows.map(r=>{
+        const typeLabels={
+         purchase:'فاتورة مشتريات',
+         payment:'دفعة للمورد',
+         receipt:'سند قبض من المورد',
+         purchase_return:'مرتجع مشتريات',
+         supplier_payment:'سند دفع للمورد',
+         supplier_receipt:'سند قبض من المورد'
+        };
+        let movementLabel=typeLabels[r.movement_type]||r.movement_type||'حركة أخرى';
+        if(String(r.description||'').includes('عكس سند')){
+         movementLabel='عكس '+movementLabel;
+        }
+        return `
+         <tr>
+          <td>${cell(r.movement_date)}</td>
+          <td>${cell(movementLabel)}</td>
+          <td>${cell(r.description)}</td>
+          <td>${money(r.debit)}</td>
+          <td>${money(r.credit)}</td>
+          <td>${money(r.running_balance)}</td>
+         </tr>
+        `;
+       }).join(''):`<tr><td colspan="6" class="empty">
         لا توجد حركات مسجلة
        </td></tr>`}
       </tbody>
+
      </table>
     </div>
    </div>`;
