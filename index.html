@@ -500,7 +500,7 @@ function renderRows(type){
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
 customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(cache.customerBalances?.[r.id]??r.opening_balance)}</td><td><button class="primary" onclick="openCustomerStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
- suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
+suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openSupplierStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
  cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(r.transaction_type)}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
@@ -775,7 +775,84 @@ if(!Number.isFinite(refund)||refund<0||refund>total||refund>availableRefund)
  }
 }
 window.openSaleReturn=openSaleReturn;
+async function openSupplierStatement(supplierId){
+ const supplier=(cache.suppliers||[]).find(s=>s.id===supplierId);
+ if(!supplier)return toast('المورد غير موجود');
 
+ try{
+  const result=await db.rpc('oday_supplier_statement',{
+   p_supplier_id:supplierId
+  });
+  if(result.error)throw result.error;
+
+  const rows=result.data||[];
+  const balance=rows.length
+   ?Number(rows[rows.length-1].running_balance||0)
+   :Number(supplier.opening_balance||0);
+
+  const modal=document.createElement('div');
+  modal.className='modal-back open';
+  modal.style.zIndex='50';
+
+  modal.innerHTML=`
+   <div class="modal" style="width:min(950px,100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+     <h3>كشف حساب المورد: ${esc(supplier.name)}</h3>
+     <button class="secondary closeSupplierStatement">إغلاق</button>
+    </div>
+
+    <div class="stats" style="margin-top:15px">
+     <div class="stat">
+      <div class="stat-top">الرصيد الحالي للمورد</div>
+      <strong>${money(balance)}</strong>
+      <small>الرصيد المستحق للمورد</small>
+     </div>
+    </div>
+
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>التاريخ</th>
+        <th>البيان</th>
+        <th>مدين</th>
+        <th>دائن</th>
+        <th>الرصيد</th>
+       </tr>
+      </thead>
+      <tbody>
+       ${rows.length?rows.map(r=>`
+        <tr>
+         <td>${cell(r.movement_date)}</td>
+         <td>${cell(r.description)}</td>
+         <td>${money(r.debit)}</td>
+         <td>${money(r.credit)}</td>
+         <td>${money(r.running_balance)}</td>
+        </tr>
+       `).join(''):`<tr><td colspan="5" class="empty">
+        لا توجد حركات مسجلة
+       </td></tr>`}
+      </tbody>
+     </table>
+    </div>
+   </div>`;
+
+  document.body.appendChild(modal);
+
+  modal.querySelector('.closeSupplierStatement').onclick=()=>{
+   modal.remove();
+  };
+
+  modal.onclick=e=>{
+   if(e.target===modal)modal.remove();
+  };
+
+ }catch(e){
+  toast('تعذر فتح كشف حساب المورد: '+e.message);
+ }
+}
+
+window.openSupplierStatement=openSupplierStatement;
 async function openSalePayment(saleId){
  const sale=(cache.sales||[]).find(x=>x.id===saleId);
  if(!sale)return toast('الفاتورة غير موجودة');
