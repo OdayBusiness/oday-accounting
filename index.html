@@ -1244,7 +1244,10 @@ async function openInvoiceModal(type,record=null){
 
  let oldItems=[];
  if(record){
-  const q=await db.from('sale_items').select('*')
+ const itemsTable=isSale?'sale_items':'purchase_items';
+const itemKey=isSale?'sale_id':'purchase_id';
+const q=await db.from(itemsTable).select('*')
+   .eq(itemKey,record.id).eq('organization_id',orgId);
    .eq('sale_id',record.id).eq('organization_id',orgId);
   if(q.error){toast('تعذر تحميل بنود الفاتورة: '+q.error.message);return}
   oldItems=q.data||[];
