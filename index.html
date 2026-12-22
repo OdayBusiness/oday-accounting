@@ -2386,7 +2386,7 @@ async function openCustomerStatement(customerId){
 
    sales.forEach(s=>{
  const invoiceTotal=Number(s.total||0);
- const invoicePaid=Number(s.paid||0);
+
 
  movements.push({
   date:s.invoice_date,
