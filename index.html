@@ -2396,15 +2396,7 @@ async function openCustomerStatement(customerId){
   credit:0
  });
 
- if(invoicePaid>0){
-  movements.push({
-   date:s.invoice_date,
-   number:s.invoice_number,
-   description:'تحصيل عند إصدار الفاتورة - '+(s.payment_method||''),
-   debit:0,
-   credit:invoicePaid
-  });
- }
+
 });  
 
    (paymentsRes.data||[]).forEach(p=>{
