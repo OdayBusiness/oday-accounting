@@ -511,17 +511,46 @@ purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td>
  el.innerHTML=rows.map(r=>`<tr>${maps[type](r)}</tr>`).join('');
 }
 
+
 async function removeRow(type,id){
+ if(type==='suppliers'){
+  const [purchasesResult,cashResult]=await Promise.all([
+   db.from('purchases')
+    .select('id',{count:'exact',head:true})
+    .eq('supplier_id',id)
+    .eq('organization_id',orgId),
+   db.from('cash_transactions')
+    .select('id',{count:'exact',head:true})
+    .eq('supplier_id',id)
+    .eq('organization_id',orgId)
+  ]);
+
+  if(purchasesResult.error||cashResult.error){
+   toast('تعذر التحقق من ارتباطات المورد، لم يتم الحذف');
+   return;
+  }
+
+  if((purchasesResult.count||0)>0||(cashResult.count||0)>0){
+   toast('لا يمكن حذف المورد لوجود فواتير أو حركات مالية مرتبطة به');
+   return;
+  }
+ }
+
  if(!confirm('متأكد من حذف السجل؟'))return;
- const {error}=await db.from(defs[type].table).delete().eq('id',id).eq('organization_id',orgId);
- if(error){toast('فشل الحذف: '+error.message);return}
+
+ const {error}=await db.from(defs[type].table)
+  .delete().eq('id',id).eq('organization_id',orgId);
+
+ if(error){
+  toast('فشل الحذف: '+error.message);
+  return;
+ }
+
  toast('تم الحذف');
- await refreshType(type);await refreshDashboard();
+ await refreshType(type);
+ await refreshDashboard();
 }
 window.removeRow=removeRow;
-
- 
-
 
 async function cancelInvoiceRow(type,id){
  if(!['sales','purchases'].includes(type))return;
