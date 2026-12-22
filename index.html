@@ -2384,9 +2384,9 @@ async function openCustomerStatement(customerId){
 
    const movements=[];
 
-   sales.forEach(s=>{
+sales.forEach(s=>{
  const invoiceTotal=Number(s.total||0);
-
+ const invoicePaid=Number(s.paid||0);
 
  movements.push({
   date:s.invoice_date,
@@ -2396,9 +2396,22 @@ async function openCustomerStatement(customerId){
   credit:0
  });
 
+ const invoicePayments=(paymentsRes.data||[])
+  .filter(p=>p.sale_id===s.id)
+  .reduce((sum,p)=>sum+Number(p.amount||0),0);
 
-});  
+ const remainingPaid=Math.max(invoicePaid-invoicePayments,0);
 
+ if(remainingPaid>0){
+  movements.push({
+   date:s.invoice_date,
+   number:s.invoice_number,
+   description:'تحصيل عند إصدار الفاتورة - '+(s.payment_method||''),
+   debit:0,
+   credit:remainingPaid
+  });
+ }
+});
    (paymentsRes.data||[]).forEach(p=>{
     movements.push({
      date:p.payment_date,
