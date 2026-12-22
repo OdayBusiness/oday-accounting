@@ -500,7 +500,7 @@ function renderRows(type){
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
 customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(cache.customerBalances?.[r.id]??r.opening_balance)}</td><td><button class="primary" onclick="openCustomerStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
-suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openSupplierStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
+suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openSupplierStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','payment')">سند دفع</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','receipt')">سند قبض</button> <button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
  cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(r.transaction_type)}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
@@ -853,6 +853,66 @@ async function openSupplierStatement(supplierId){
 }
 
 window.openSupplierStatement=openSupplierStatement;
+ async function openSupplierVoucher(supplierId,type){
+ const supplier=(cache.suppliers||[]).find(s=>s.id===supplierId);
+ if(!supplier)return toast('المورد غير موجود');
+
+ const isPayment=type==='payment';
+ const title=isPayment?'سند دفع للمورد':'سند قبض من المورد';
+
+ const amountText=prompt('المورد: '+supplier.name+'\n'+title+'\nأدخل المبلغ:');
+ if(amountText===null)return;
+
+ const amount=Number(amountText.trim().replace(',','.'));
+ if(!Number.isFinite(amount)||amount<=0)
+  return toast('أدخل مبلغاً صحيحاً');
+
+ const methodText=prompt(
+  'طريقة '+(isPayment?'الدفع':'القبض')+':\nاكتب: نقدي أو فيزا أو تحويل',
+  'نقدي'
+ );
+ if(methodText===null)return;
+
+ const methods={
+  'نقدي':'cash',
+  'فيزا':'visa',
+  'تحويل':'bank',
+  'cash':'cash',
+  'visa':'visa',
+  'bank':'bank'
+ };
+
+ const paymentMethod=methods[methodText.trim().toLowerCase()];
+ if(!paymentMethod)return toast('طريقة الدفع غير صحيحة');
+
+ const description=prompt('البيان:',title);
+ if(description===null)return;
+
+ try{
+  const rpcName=isPayment
+   ?'oday_record_supplier_payment'
+   :'oday_record_supplier_receipt';
+
+  const result=await db.rpc(rpcName,{
+   p_organization_id:orgId,
+   p_supplier_id:supplierId,
+   p_amount:amount,
+   p_payment_method:paymentMethod,
+   p_payment_date:new Date().toISOString().slice(0,10),
+   p_description:description.trim()||title
+  });
+
+  if(result.error)throw result.error;
+
+  toast('تم تسجيل '+title+' وترحيل القيد المحاسبي بنجاح');
+  await refreshDashboard();
+
+ }catch(e){
+  toast('تعذر تسجيل السند: '+e.message);
+ }
+}
+
+window.openSupplierVoucher=openSupplierVoucher;
 async function openSalePayment(saleId){
  const sale=(cache.sales||[]).find(x=>x.id===saleId);
  if(!sale)return toast('الفاتورة غير موجودة');
