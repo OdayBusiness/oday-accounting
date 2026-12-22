@@ -500,7 +500,7 @@ function renderRows(type){
  if(!rows.length){el.innerHTML='<tr><td colspan="8" class="empty">لا توجد بيانات محفوظة</td></tr>';return}
  const maps={
 customers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(cache.customerBalances?.[r.id]??r.opening_balance)}</td><td><button class="primary" onclick="openCustomerStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="editRow('customers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('customers','${r.id}')">حذف</button></td>`,
-suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openSupplierStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','payment')">سند دفع</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','receipt')">سند قبض</button> <button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
+suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.address)}</td><td>${money(r.opening_balance)}</td><td><button class="primary" onclick="openSupplierStatement('${r.id}')">كشف حساب</button> <button class="secondary" onclick="openSupplierVouchersHistory('${r.id}')">سجل السندات</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','payment')">سند دفع</button> <button class="secondary" onclick="openSupplierVoucher('${r.id}','receipt')">سند قبض</button> <button class="secondary" onclick="editRow('suppliers','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('suppliers','${r.id}')">حذف</button></td>`,
  products:r=>`<td>${cell(r.name)}</td><td>${cell(r.sku)}</td><td>${money(r.purchase_price)}</td><td>${money(r.sale_price)}</td><td>${cell(r.quantity)}</td><td><button class="secondary" onclick="editRow('products','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('products','${r.id}')">حذف</button></td>`,
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
  cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(r.transaction_type)}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
@@ -913,6 +913,76 @@ window.openSupplierStatement=openSupplierStatement;
 }
 
 window.openSupplierVoucher=openSupplierVoucher;
+ async function reverseSupplierVoucher(id){
+ const reason=prompt('سبب عكس السند (اختياري):','');
+ if(reason===null)return;
+ if(!confirm('سيتم إنشاء حركة وقيد عكسيين، ولن يتم حذف السند الأصلي. هل تريد المتابعة؟'))return;
+ try{
+  const result=await db.rpc('oday_reverse_supplier_voucher',{
+   p_cash_transaction_id:id,
+   p_reason:reason.trim()||null
+  });
+  if(result.error)throw result.error;
+  toast('تم عكس السند بنجاح');
+  await refreshDashboard();
+  const modal=document.querySelector('.supplier-vouchers-modal');
+  if(modal)modal.remove();
+ }catch(e){
+  toast('تعذر عكس السند: '+e.message);
+ }
+}
+window.reverseSupplierVoucher=reverseSupplierVoucher;
+
+async function openSupplierVouchersHistory(supplierId){
+ const supplier=(cache.suppliers||[]).find(x=>x.id===supplierId);
+ if(!supplier)return toast('المورد غير موجود');
+ try{
+  const accountResult=await db.from('accounts')
+   .select('id').eq('organization_id',orgId).eq('code','2100').single();
+  if(accountResult.error)throw accountResult.error;
+
+  const result=await db.from('cash_transactions')
+   .select('id,transaction_date,transaction_type,payment_method,description,amount,reversal_of_id,reversed_by_id')
+   .eq('organization_id',orgId)
+   .eq('supplier_id',supplierId)
+   .eq('counter_account_id',accountResult.data.id)
+   .order('transaction_date',{ascending:false});
+  if(result.error)throw result.error;
+
+  const rows=result.data||[];
+  const modal=document.createElement('div');
+  modal.className='modal-back open supplier-vouchers-modal';
+  modal.style.zIndex='55';
+  modal.innerHTML=`
+   <div class="modal" style="width:min(1000px,100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+     <h3>سجل سندات المورد: ${esc(supplier.name)}</h3>
+     <button class="secondary closeSupplierVouchers">إغلاق</button>
+    </div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>التاريخ</th><th>نوع السند</th><th>البيان</th><th>الطريقة</th><th>المبلغ</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+      <tbody>
+       ${rows.length?rows.map(r=>{
+        const reversed=!!r.reversed_by_id;
+        const reversal=!!r.reversal_of_id;
+        const type=r.transaction_type==='payment'?'سند دفع':'سند قبض';
+        const status=reversed?'معكوس':reversal?'سند عكسي':'فعال';
+        const action=!reversed&&!reversal?`<button class="danger" onclick="reverseSupplierVoucher('${r.id}')">عكس السند</button>`:'—';
+        return `<tr><td>${cell(r.transaction_date)}</td><td>${type}</td><td>${cell(r.description)}</td><td>${cell(r.payment_method)}</td><td>${money(r.amount)}</td><td>${status}</td><td>${action}</td></tr>`;
+       }).join(''):`<tr><td colspan="7" class="empty">لا توجد سندات مستقلة لهذا المورد</td></tr>`}
+      </tbody>
+     </table>
+    </div>
+   </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('.closeSupplierVouchers').onclick=()=>modal.remove();
+  modal.onclick=e=>{if(e.target===modal)modal.remove()};
+ }catch(e){
+  toast('تعذر تحميل سجل السندات: '+e.message);
+ }
+}
+window.openSupplierVouchersHistory=openSupplierVouchersHistory;
 async function openSalePayment(saleId){
  const sale=(cache.sales||[]).find(x=>x.id===saleId);
  if(!sale)return toast('الفاتورة غير موجودة');
