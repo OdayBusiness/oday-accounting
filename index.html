@@ -505,7 +505,7 @@ suppliers:r=>`<td>${cell(r.name)}</td><td>${cell(r.phone)}</td><td>${cell(r.addr
  expenses:r=>`<td>${cell(r.expense_date)}</td><td>${cell(r.description)}</td><td>${cell(r.category)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('expenses','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('expenses','${r.id}')">حذف</button></td>`,
  cash:r=>`<td>${cell(r.transaction_date)}</td><td>${cell(r.transaction_type)}</td><td>${cell(r.description)}</td><td>${money(r.amount)}</td><td>${cell(r.payment_method)}</td><td><button class="secondary" onclick="editRow('cash','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('cash','${r.id}')">حذف</button></td>`,
 sales:r=>`<td>${cell(r.invoice_date)}</td><td><button class="secondary" onclick="openSalePayments('${r.id}')">الدفعات</button></td><td>${cell(r.invoice_number)}</td><td>${cell((cache.customers||[]).find(x=>x.id===r.customer_id)?.name||'نقدي / بدون عميل')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${money(saleRemaining(r))}</td><td>${cell(r.payment_method)}</td><td>${r.status==='cancelled'?'ملغاة':`<button class="secondary" onclick="editRow('sales','${r.id}')">تعديل</button> <button class="secondary" onclick="openSaleReturn('${r.id}')">مرتجع</button> <button class="secondary" onclick="openSalePayment('${r.id}')">تحصيل دفعة</button> <button class="danger" onclick="cancelInvoiceRow('sales','${r.id}')">إلغاء</button>`}</td>`,
-purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.suppliers||[]).find(x=>x.id===r.supplier_id)?.name||r.supplier_id)}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(r.payment_method)}</td><td>${r.status==='cancelled'?'ملغاة':`<button class="secondary" onclick="editRow('purchases','${r.id}')">تعديل</button> <button class="danger" onclick="cancelInvoiceRow('purchases','${r.id}')">إلغاء</button>`}</td>`,
+purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td><td>${cell((cache.suppliers||[]).find(x=>x.id===r.supplier_id)?.name||r.supplier_id)}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${cell(r.payment_method)}</td><td>${r.status==='cancelled'?'ملغاة':`<button class="secondary" onclick="editRow('purchases','${r.id}')">تعديل</button> <button class="secondary" onclick="openPurchaseReturn('${r.id}')">مرتجع</button> <button class="danger" onclick="cancelInvoiceRow('purchases','${r.id}')">إلغاء</button>`}</td>`,
  accounts:r=>`<td>${cell(r.code)}</td><td>${cell(r.name)}</td><td>${cell(r.account_type)}</td><td>${r.is_active?'نشط':'غير نشط'} </td><td><button class="secondary" onclick="editRow('accounts','${r.id}')">تعديل</button> <button class="danger" onclick="removeRow('accounts','${r.id}')">حذف</button></td>`
  };
  el.innerHTML=rows.map(r=>`<tr>${maps[type](r)}</tr>`).join('');
@@ -804,6 +804,200 @@ if(!Number.isFinite(refund)||refund<0||refund>total||refund>availableRefund)
  }
 }
 window.openSaleReturn=openSaleReturn;
+ async function openPurchaseReturn(purchaseId){
+ const purchase=(cache.purchases||[]).find(x=>x.id===purchaseId);
+ if(!purchase)return toast('فاتورة المشتريات غير موجودة');
+ if(purchase.status!=='posted')
+  return toast('لا يمكن إرجاع فاتورة غير مرحّلة');
+
+ try{
+  const q=await db.from('purchase_items').select('*')
+   .eq('purchase_id',purchaseId)
+   .eq('organization_id',orgId);
+
+  if(q.error)throw q.error;
+
+  const items=q.data||[];
+  if(!items.length)throw new Error('الفاتورة لا تحتوي على أصناف');
+
+  const previous=await db.from('purchase_returns')
+   .select('id')
+   .eq('purchase_id',purchaseId)
+   .eq('organization_id',orgId)
+   .eq('status','posted');
+
+  if(previous.error)throw previous.error;
+
+  const returned={};
+  const ids=(previous.data||[]).map(x=>x.id);
+
+  if(ids.length){
+   const oldItems=await db.from('purchase_return_items')
+    .select('purchase_item_id,quantity')
+    .in('purchase_return_id',ids);
+
+   if(oldItems.error)throw oldItems.error;
+
+   for(const x of oldItems.data||[]){
+    returned[x.purchase_item_id]=
+     (returned[x.purchase_item_id]||0)+Number(x.quantity||0);
+   }
+  }
+
+  const selected=[];
+
+  for(const item of items){
+   const already=returned[item.id]||0;
+   const remaining=Number(item.quantity)-already;
+
+   if(remaining<=0)continue;
+
+   const answer=prompt(
+    'الصنف: '+item.description+
+    '\nالكمية الأصلية: '+item.quantity+
+    '\nالمرتجع سابقاً: '+already+
+    '\nالمتبقي للإرجاع: '+remaining+
+    '\nأدخل الكمية المرتجعة (0 للتخطي):',
+    '0'
+   );
+
+   if(answer===null)return;
+
+   const qty=Number(answer);
+
+   if(!Number.isFinite(qty)||qty<0||qty>remaining)
+    throw new Error('الكمية المدخلة تتجاوز الكمية المتبقية');
+
+   if(qty===0)continue;
+
+   const originalQty=Number(item.quantity);
+   const price=Number(item.unit_price||0);
+   const discount=Number(item.discount||0)*(qty/originalQty);
+   const lineTotal=Math.max(0,qty*price-discount);
+
+   selected.push({
+    organization_id:orgId,
+    purchase_item_id:item.id,
+    product_id:item.product_id,
+    description:item.description,
+    quantity:qty,
+    unit_price:price,
+    discount,
+    line_total:lineTotal
+   });
+  }
+
+  if(!selected.length)
+   return toast('لم يتم اختيار أي صنف');
+
+  const total=selected.reduce((s,x)=>s+x.line_total,0);
+
+  if(total<=0)throw new Error('قيمة المرتجع غير صحيحة');
+
+  const refundText=prompt(
+   'إجمالي المرتجع: '+money(total)+
+   '\nكم المبلغ الذي سيعيده المورد إليك؟'+
+   '\nالمتبقي سيُخصم من ذمة المورد.',
+   total.toFixed(2)
+  );
+
+  if(refundText===null)return;
+
+  const refund=Number(refundText);
+
+  if(!Number.isFinite(refund)||refund<0||refund>total)
+   throw new Error('مبلغ الاسترداد غير صحيح');
+
+  let method='cash';
+
+  if(refund>0){
+   const m=prompt(
+    'طريقة استلام المبلغ:\n cash = نقدي\n visa = فيزا\n bank = تحويل',
+    'cash'
+   );
+
+   if(m===null)return;
+
+   method=m.trim().toLowerCase();
+
+   if(!['cash','visa','bank'].includes(method))
+    throw new Error('طريقة الاستلام غير صحيحة');
+  }
+
+  if(!confirm(
+   'تأكيد مرتجع المشتريات؟'+
+   '\nرقم الفاتورة: '+purchase.invoice_number+
+   '\nقيمة المرتجع: '+money(total)+
+   '\nالمبلغ المسترد: '+money(refund)+
+   '\nتخفيض ذمة المورد: '+money(total-refund)
+  ))return;
+
+  const number='PR-'+Date.now();
+
+  const header={
+   organization_id:orgId,
+   purchase_id:purchaseId,
+   return_number:number,
+   return_date:today(),
+   total,
+   refund_amount:refund,
+   payable_reduction:total-refund,
+   refund_method:method,
+   status:'draft'
+  };
+
+  const h=await db.from('purchase_returns')
+   .insert(header).select('id').single();
+
+  if(h.error)throw h.error;
+
+  const returnId=h.data.id;
+
+  try{
+   const saved=await db.from('purchase_return_items').insert(
+    selected.map(x=>({...x,purchase_return_id:returnId}))
+   );
+
+   if(saved.error)throw saved.error;
+
+   const posted=await db.from('purchase_returns')
+    .update({status:'posted'})
+    .eq('id',returnId)
+    .eq('organization_id',orgId)
+    .eq('status','draft')
+    .select('id,status')
+    .single();
+
+   if(posted.error)throw posted.error;
+
+   if(posted.data?.status!=='posted')
+    throw new Error('لم يتم ترحيل المرتجع');
+
+  }catch(e){
+   await db.from('purchase_return_items')
+    .delete().eq('purchase_return_id',returnId)
+    .eq('organization_id',orgId);
+
+   await db.from('purchase_returns')
+    .delete().eq('id',returnId)
+    .eq('organization_id',orgId)
+    .eq('status','draft');
+
+   throw e;
+  }
+
+  toast('تم ترحيل مرتجع المشتريات بنجاح');
+
+  await load('products');
+  await refreshType('products');
+  await refreshType('purchases');
+  await refreshDashboard();
+
+ }catch(e){
+  toast('تعذر تنفيذ مرتجع المشتريات: '+e.message);
+ }
+}
+window.openPurchaseReturn=openPurchaseReturn;
 async function openSupplierStatement(supplierId){
  const supplier=(cache.suppliers||[]).find(s=>s.id===supplierId);
  if(!supplier)return toast('المورد غير موجود');
