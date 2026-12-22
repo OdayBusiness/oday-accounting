@@ -462,11 +462,6 @@ async function loadCustomerBalances(){
    +Number(s.total||0)-Number(s.paid||0);
  });
 
- (payments.data||[]).forEach(p=>{
-  if(!p.customer_id)return;
-  balances[p.customer_id]=(balances[p.customer_id]||0)
-   -Number(p.amount||0);
- });
 
  const salesById={};
  (sales.data||[]).forEach(s=>salesById[s.id]=s.customer_id);
