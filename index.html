@@ -512,6 +512,7 @@ purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td>
 }
 
 
+
 async function removeRow(type,id){
  if(type==='suppliers'){
   const [purchasesResult,cashResult]=await Promise.all([
@@ -534,6 +535,26 @@ async function removeRow(type,id){
    toast('لا يمكن حذف المورد لوجود فواتير أو حركات مالية مرتبطة به');
    return;
   }
+ }
+
+ // إلغاء المصروف محاسبياً بدلاً من حذفه
+ if(defs[type]?.table==='expenses'){
+  if(!confirm('هل أنت متأكد من إلغاء هذا المصروف؟ سيتم إنشاء قيد عكسي مع الاحتفاظ بالسجل.'))return;
+
+  const {error}=await db.rpc('oday_cancel_expense',{
+   p_expense_id:id,
+   p_reason:'إلغاء المصروف من الواجهة'
+  });
+
+  if(error){
+   toast('فشل إلغاء المصروف: '+error.message);
+   return;
+  }
+
+  toast('تم إلغاء المصروف بنجاح');
+  await refreshType(type);
+  await refreshDashboard();
+  return;
  }
 
  if(!confirm('متأكد من حذف السجل؟'))return;
