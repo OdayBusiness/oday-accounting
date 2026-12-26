@@ -1530,7 +1530,88 @@ let newJournalId=null;
  $('saveBtn').disabled=true;
 
  try{
-  if(type!=='cash'){
+
+  if(type==='products'){
+   const qty=Number(row.quantity||0);
+   const cost=Number(row.purchase_price||0);
+
+   if(qty<0||cost<0)throw new Error('الكمية وسعر الشراء لا يجوز أن يكونا سالبين.');
+
+   const now=new Date();
+   const movementDate=[
+    now.getFullYear(),
+    String(now.getMonth()+1).padStart(2,'0'),
+    String(now.getDate()).padStart(2,'0')
+   ].join('-');
+
+   let productId;
+   let oldQty=0;
+   let oldCost=0;
+
+   if(editingId){
+    const old=await db.from('products')
+     .select('quantity,purchase_price')
+     .eq('id',editingId)
+     .eq('organization_id',orgId)
+     .single();
+
+    if(old.error)throw old.error;
+
+    oldQty=Number(old.data.quantity||0);
+    oldCost=Number(old.data.purchase_price||0);
+    productId=editingId;
+
+    const {error}=await db.from('products')
+     .update(row)
+     .eq('id',editingId)
+     .eq('organization_id',orgId);
+
+    if(error)throw error;
+   }else{
+    const created=await db.from('products')
+     .insert(row)
+     .select('id')
+     .single();
+
+    if(created.error)throw created.error;
+    productId=created.data.id;
+   }
+
+   const difference=qty-oldQty;
+
+   if(difference!==0){
+    const movement={
+     organization_id:orgId,
+     product_id:productId,
+     movement_date:movementDate,
+     movement_type:editingId?'adjustment':'opening',
+     quantity_in:difference>0?difference:0,
+     quantity_out:difference<0?Math.abs(difference):0,
+     unit_cost:difference>0?cost:oldCost,
+     notes:editingId
+      ?'تسوية كمية من شاشة تعديل الصنف'
+      :'رصيد افتتاحي عند إضافة الصنف'
+    };
+
+    const {error}=await db.from('stock_movements').insert(movement);
+
+    if(error){
+     if(editingId){
+      await db.from('products')
+       .update({quantity:oldQty})
+       .eq('id',productId)
+       .eq('organization_id',orgId);
+     }else{
+      await db.from('products')
+       .delete()
+       .eq('id',productId)
+       .eq('organization_id',orgId);
+     }
+     throw error;
+    }
+   }
+
+  }else if(type!=='cash'){
    const query=editingId
     ?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId)
     :db.from(d.table).insert(row);
@@ -1539,6 +1620,7 @@ let newJournalId=null;
    if(error)throw error;
 
   }else{
+
    const paymentCode=row.payment_method==='visa'?'1130':(row.payment_method==='bank'?'1120':'1110');
    const cashAccount=(cache.accounts||[]).find(a=>String(a.code)===paymentCode&&a.is_active!==false);
 
