@@ -1531,11 +1531,14 @@ let newJournalId=null;
 
  try{
 
+
   if(type==='products'){
    const qty=Number(row.quantity||0);
    const cost=Number(row.purchase_price||0);
 
-   if(qty<0||cost<0)throw new Error('الكمية وسعر الشراء لا يجوز أن يكونا سالبين.');
+   if(qty<0||cost<0){
+    throw new Error('الكمية وسعر الشراء لا يجوز أن يكونا سالبين.');
+   }
 
    const now=new Date();
    const movementDate=[
@@ -1547,6 +1550,7 @@ let newJournalId=null;
    let productId;
    let oldQty=0;
    let oldCost=0;
+   let finalCost=cost;
 
    if(editingId){
     const old=await db.from('products')
@@ -1561,12 +1565,23 @@ let newJournalId=null;
     oldCost=Number(old.data.purchase_price||0);
     productId=editingId;
 
+    const difference=qty-oldQty;
+
+    if(difference>0){
+     finalCost=qty>0
+      ?((oldQty*oldCost)+(difference*cost))/qty
+      :cost;
+    }else{
+     finalCost=oldCost;
+    }
+
     const {error}=await db.from('products')
-     .update(row)
+     .update({...row,purchase_price:finalCost})
      .eq('id',editingId)
      .eq('organization_id',orgId);
 
     if(error)throw error;
+
    }else{
     const created=await db.from('products')
      .insert(row)
@@ -1598,7 +1613,10 @@ let newJournalId=null;
     if(error){
      if(editingId){
       await db.from('products')
-       .update({quantity:oldQty})
+       .update({
+        quantity:oldQty,
+        purchase_price:oldCost
+       })
        .eq('id',productId)
        .eq('organization_id',orgId);
      }else{
@@ -1612,6 +1630,7 @@ let newJournalId=null;
    }
 
   }else if(type!=='cash'){
+
    const query=editingId
     ?db.from(d.table).update(row).eq('id',editingId).eq('organization_id',orgId)
     :db.from(d.table).insert(row);
