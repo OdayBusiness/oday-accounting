@@ -2583,7 +2583,7 @@ const supplierVoucherPaid=(voucherResult.data||[])
  reportSet('rExpenses',expensesTotal);
  reportSet('rResult',approximateResult);
  reportSet('rReceived',salesPaid);
- reportSet('rPaid',purchasesPaid+expensesTotal);
+reportSet('rPaid',purchasesPaid+supplierVoucherPaid+expensesTotal);
  reportSet('rCustomerDebt',customerDebt);
  reportSet('rSupplierDebt',supplierDebt);
  reportSet('rStock',stockValue);
