@@ -2498,11 +2498,10 @@ function renderReports(){
 
  // الديون لا تشمل الفواتير الملغاة
  const customerDebt=
-  reportTotal(allCustomers,'opening_balance')+
-  validSales.reduce((sum,r)=>
-   sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0
-  );
-
+ reportTotal(allCustomers,'opening_balance')+
+ validSales
+  .filter(r=>r.customer_id)
+  .reduce((sum,r)=>sum+saleRemaining(r),0);
  const supplierDebt=
   reportTotal(allSuppliers,'opening_balance')+
   validPurchases.reduce((sum,r)=>
