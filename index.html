@@ -2452,7 +2452,7 @@ function reportSet(id,value){
  if(el)el.textContent=money(value);
 }
 
-function renderReports(){
+async function renderReports(){
  if(!orgId)return;
 
  const from=$('reportFrom')?.value||'';
@@ -2502,12 +2502,32 @@ function renderReports(){
  validSales
   .filter(r=>r.customer_id)
   .reduce((sum,r)=>sum+saleRemaining(r),0);
- const supplierDebt=
-  reportTotal(allSuppliers,'opening_balance')+
-  validPurchases.reduce((sum,r)=>
-   sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0
-  );
+ let supplierBalances=[];
 
+ try{
+  supplierBalances=await Promise.all(
+   allSuppliers.map(async supplier=>{
+    const result=await db.rpc('oday_supplier_statement',{
+     p_supplier_id:supplier.id
+    });
+
+    if(result.error)throw result.error;
+
+    const rows=result.data||[];
+
+    return rows.length
+     ?reportNumber(rows[rows.length-1].running_balance)
+     :reportNumber(supplier.opening_balance);
+   })
+  );
+ }catch(e){
+  toast('تعذر حساب ديون الموردين: '+e.message);
+  return;
+ }
+
+ const supplierDebt=supplierBalances.reduce(
+  (sum,balance)=>sum+Math.max(0,balance),0
+ );
  const stockValue=allProducts.reduce((sum,p)=>
   sum+reportNumber(p.quantity)*reportNumber(p.purchase_price),0
  );
