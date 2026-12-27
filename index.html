@@ -2491,7 +2491,17 @@ async function renderReports(){
  );
 
  const salesTotal=reportTotal(sales,'total');
- const salesPaid=reportTotal(sales,'paid');
+const validSaleIds=new Set(validSales.map(r=>r.id));
+
+const extraSalesPayments=(cache.salePayments||[])
+ .filter(p=>
+  validSaleIds.has(p.sale_id)&&
+  p.status==='posted'&&
+  reportDateInRange(p,'payment_date',from,to)
+ )
+ .reduce((sum,p)=>sum+reportNumber(p.amount),0);
+
+const salesPaid=reportTotal(sales,'paid')+extraSalesPayments;
  const purchasesTotal=reportTotal(purchases,'total');
  const purchasesPaid=reportTotal(purchases,'paid');
  const expensesTotal=reportTotal(expenses,'amount');
