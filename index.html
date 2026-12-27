@@ -424,7 +424,7 @@ async function load(type){
  if(type==='sales'){
   const [payments,returns]=await Promise.all([
    db.from('sale_payments')
-    .select('sale_id,amount')
+   .select('sale_id,amount,payment_date,status')
     .eq('organization_id',orgId),
    db.from('sale_returns')
     .select('sale_id,total,refund_amount,receivable_reduction,status')
