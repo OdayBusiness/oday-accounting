@@ -2470,9 +2470,25 @@ function renderReports(){
  const allSuppliers=cache.suppliers||[];
  const allProducts=cache.products||[];
 
- const sales=allSales.filter(r=>reportDateInRange(r,'invoice_date',from,to));
- const purchases=allPurchases.filter(r=>reportDateInRange(r,'invoice_date',from,to));
- const expenses=allExpenses.filter(r=>reportDateInRange(r,'expense_date',from,to));
+ // استبعاد الفواتير والسجلات الملغاة
+ const isCancelled=r=>
+  ['cancelled','canceled'].includes(
+   String(r.status||'').trim().toLowerCase()
+  );
+
+ const validSales=allSales.filter(r=>!isCancelled(r));
+ const validPurchases=allPurchases.filter(r=>!isCancelled(r));
+ const validExpenses=allExpenses.filter(r=>!isCancelled(r));
+
+ const sales=validSales.filter(r=>
+  reportDateInRange(r,'invoice_date',from,to)
+ );
+ const purchases=validPurchases.filter(r=>
+  reportDateInRange(r,'invoice_date',from,to)
+ );
+ const expenses=validExpenses.filter(r=>
+  reportDateInRange(r,'expense_date',from,to)
+ );
 
  const salesTotal=reportTotal(sales,'total');
  const salesPaid=reportTotal(sales,'paid');
@@ -2480,44 +2496,57 @@ function renderReports(){
  const purchasesPaid=reportTotal(purchases,'paid');
  const expensesTotal=reportTotal(expenses,'amount');
 
+ // الديون لا تشمل الفواتير الملغاة
  const customerDebt=
   reportTotal(allCustomers,'opening_balance')+
-  allSales.reduce((sum,r)=>sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0);
+  validSales.reduce((sum,r)=>
+   sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0
+  );
 
  const supplierDebt=
   reportTotal(allSuppliers,'opening_balance')+
-  allPurchases.reduce((sum,r)=>sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0);
-  const stockValue=allProducts.reduce((sum,p)=>
-  sum+reportNumber(p.quantity)*reportNumber(p.purchase_price),0);
+  validPurchases.reduce((sum,r)=>
+   sum+Math.max(0,reportNumber(r.total)-reportNumber(r.paid)),0
+  );
+
+ const stockValue=allProducts.reduce((sum,p)=>
+  sum+reportNumber(p.quantity)*reportNumber(p.purchase_price),0
+ );
 
  const approximateResult=salesTotal-purchasesTotal-expensesTotal;
 
  reportSet('rSales',salesTotal);
  reportSet('rPurchases',purchasesTotal);
  reportSet('rExpenses',expensesTotal);
-
  reportSet('rResult',approximateResult);
-reportSet('rReceived',salesPaid);
-reportSet('rPaid',purchasesPaid+expensesTotal);
-reportSet('rCustomerDebt',customerDebt);
-reportSet('rSupplierDebt',supplierDebt);
-reportSet('rStock',stockValue);
+ reportSet('rReceived',salesPaid);
+ reportSet('rPaid',purchasesPaid+expensesTotal);
+ reportSet('rCustomerDebt',customerDebt);
+ reportSet('rSupplierDebt',supplierDebt);
+ reportSet('rStock',stockValue);
 
-const details=[
- {name:'المبيعات',count:sales.length,total:salesTotal},
- {name:'المشتريات',count:purchases.length,total:purchasesTotal},
- {name:'المصروفات',count:expenses.length,total:expensesTotal}
-];
+ const details=[
+  {name:'المبيعات',count:sales.length,total:salesTotal},
+  {name:'المشتريات',count:purchases.length,total:purchasesTotal},
+  {name:'المصروفات',count:expenses.length,total:expensesTotal}
+ ];
 
-$('reportDetails').innerHTML=details.map(item=>`
- <tr><td>${esc(item.name)}</td><td>${item.count}</td><td>${money(item.total)}</td></tr>
-`).join('');
+ $('reportDetails').innerHTML=details.map(item=>`
+  <tr>
+   <td>${esc(item.name)}</td>
+   <td>${item.count}</td>
+   <td>${money(item.total)}</td>
+  </tr>
+ `).join('');
 
-$('reportDetails').innerHTML+=`
- <tr><td><b>الإجمالي التقريبي</b></td><td>${sales.length+purchases.length+expenses.length}</td><td><b>${money(salesTotal+purchasesTotal+expensesTotal)}</b></td></tr>
-`;
+ $('reportDetails').innerHTML+=`
+  <tr>
+   <td><b>الإجمالي التقريبي</b></td>
+   <td>${sales.length+purchases.length+expenses.length}</td>
+   <td><b>${money(salesTotal+purchasesTotal+expensesTotal)}</b></td>
+  </tr>
+ `;
 }
-
 $('runReports').onclick=renderReports;
 
 $('refresh').onclick=async function(){
