@@ -2503,7 +2503,41 @@ const extraSalesPayments=(cache.salePayments||[])
 
 const salesPaid=reportTotal(sales,'paid')+extraSalesPayments;
  const purchasesTotal=reportTotal(purchases,'total');
- const purchasesPaid=reportTotal(purchases,'paid');
+const supplierAccount=await db.from('accounts')
+ .select('id')
+ .eq('organization_id',orgId)
+ .eq('code','2100')
+ .single();
+
+if(supplierAccount.error){
+ toast('تعذر العثور على حساب الموردين');
+ return;
+}
+
+const voucherResult=await db.from('cash_transactions')
+ .select('transaction_date,transaction_type,amount,reversal_of_id,reversed_by_id,reference_number,description')
+ .eq('organization_id',orgId)
+ .eq('counter_account_id',supplierAccount.data.id)
+ .not('supplier_id','is',null);
+
+if(voucherResult.error){
+ toast('تعذر تحميل سندات الموردين: '+voucherResult.error.message);
+ return;
+}
+
+const purchaseInvoiceNumbers=new Set(
+ allPurchases.map(p=>String(p.invoice_number||'').trim())
+);
+
+const supplierVoucherPaid=(voucherResult.data||[])
+ .filter(r=>{
+  if(r.transaction_type!=='payment'||r.reversal_of_id||r.reversed_by_id)return false;
+  if(!reportDateInRange(r,'transaction_date',from,to))return false;
+
+  const ref=(String(r.reference_number||'')+' '+String(r.description||'')).match(/P-[0-9]+/);
+  return !ref||!purchaseInvoiceNumbers.has(ref[0]);
+ })
+ .reduce((sum,r)=>sum+reportNumber(r.amount),0);
  const expensesTotal=reportTotal(expenses,'amount');
 
  // الديون لا تشمل الفواتير الملغاة
