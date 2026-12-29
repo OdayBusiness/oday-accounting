@@ -517,7 +517,81 @@ purchases:r=>`<td>${cell(r.invoice_date)}</td><td>${cell(r.invoice_number)}</td>
  };
  el.innerHTML=rows.map(r=>`<tr>${maps[type](r)}</tr>`).join('');
 }
+ 
+async function openProductDetails(id){
+ const product=(cache.products||[]).find(p=>p.id===id);
+ if(!product)return toast('الصنف غير موجود');
 
+ const modal=$('productDetailsModal');
+ const content=$('productDetailsContent');
+
+ modal.classList.add('open');
+ content.innerHTML='<p>جاري تحميل تفاصيل الصنف...</p>';
+
+ try{
+  const result=await db.from('stock_movements')
+   .select('movement_date,movement_type,quantity_in,quantity_out,unit_cost,notes')
+   .eq('organization_id',orgId)
+   .eq('product_id',id)
+   .order('movement_date',{ascending:false});
+
+  if(result.error)throw result.error;
+
+  const movements=result.data||[];
+  const quantity=Number(product.quantity||0);
+  const cost=Number(product.purchase_price||0);
+  const total=quantity*cost;
+
+  const typeNames={
+   opening:'رصيد افتتاحي',
+   adjustment:'تعديل كمية',
+   purchase:'شراء',
+   purchase_return:'مرتجع مشتريات',
+   sale:'بيع',
+   sale_return:'مرتجع مبيعات'
+  };
+
+  content.innerHTML=`
+   <div class="notice">
+    <h3>${cell(product.name)}</h3>
+    <p>الكمية الحالية: <strong>${quantity}</strong></p>
+    <p>متوسط تكلفة الوحدة: <strong>${money(cost)}</strong></p>
+    <p>قيمة المخزون الحالية: <strong>${money(total)}</strong></p>
+    <p>سعر البيع: <strong>${money(product.sale_price)}</strong></p>
+   </div>
+   <h3>سجل حركات المخزون</h3>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>التاريخ</th>
+       <th>نوع الحركة</th>
+       <th>داخل</th>
+       <th>خارج</th>
+       <th>تكلفة الوحدة</th>
+       <th>البيان</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${movements.length?movements.map(m=>`
+       <tr>
+        <td>${cell(m.movement_date)}</td>
+        <td>${cell(typeNames[m.movement_type]||m.movement_type)}</td>
+        <td>${Number(m.quantity_in||0)}</td>
+        <td>${Number(m.quantity_out||0)}</td>
+        <td>${money(m.unit_cost)}</td>
+        <td>${cell(m.notes)}</td>
+       </tr>
+      `).join(''):'<tr><td colspan="6">لا توجد حركات مسجلة</td></tr>'}
+     </tbody>
+    </table>
+   </div>
+  `;
+ }catch(error){
+  content.innerHTML='<p>تعذر تحميل حركات المخزون: '+cell(error.message)+'</p>';
+ }
+}
+window.openProductDetails=openProductDetails;
 
 
 async function removeRow(type,id){
